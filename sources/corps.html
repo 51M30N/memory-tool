@@ -1,0 +1,70 @@
+<header>
+  <h1><a href="#accueil">Mémoires BOITACLIK et FS8</a></h1>
+  <nav class="onglets" aria-label="Pages"><a href="#memoires" id="nMem">Mémoires</a><a href="#exemples" id="nExe">Exemples</a><a href="#setup" id="nSet">Setup</a><a href="#notice" id="nNot">Notice</a><a href="#admin" id="nAdm" hidden>Admin</a><a href="#connexion" id="nCpt">Se connecter</a></nav>
+  <input id="nomProjet" class="nom" aria-label="Nom du projet" placeholder="Nom du projet">
+  <div class="row outils">
+    <button class="btn g" id="bNouveau">Nouveau</button>
+    <button class="btn g ouvrir">Ouvrir un fichier</button>
+    <button class="btn g" id="bFichier">Enregistrer un fichier</button>
+    <button class="btn" id="bLigne">En ligne</button>
+    <button class="btn g" id="bUndo" title="Ctrl+Z">Annuler</button>
+  </div>
+  <input type="file" id="fOuvrir" multiple hidden>
+</header>
+<main id="pAcc" class="accueil" hidden>
+  <section class="card">
+    <h2>Préparer les mémoires de la BOITACLIK et de la FS8</h2>
+    <p>Choisissez ce que fait chaque encodeur et chaque bouton, avec les messages déjà proposés pour les appareils hardwareOSC, D::Light, QLab, Millumin et Eos. Téléchargez la mémoire, puis envoyez-la dans la machine.</p>
+    <div class="row" id="aEntrer"></div>
+    <dl><dt>Accès direct</dt><dd>Sans inscription. Votre projet reste dans ce navigateur et s'enregistre en fichier.</dd>
+    <dt>Avec un compte</dt><dd>En plus, vos projets sont enregistrés en ligne et vous les retrouvez sur tous vos ordinateurs.</dd></dl>
+    <p class="note"><a href="#exemples">Voir les mémoires d'exemple</a> · <a href="#notice">Lire la notice</a></p>
+  </section>
+</main>
+<main id="pCpt" class="compte" hidden></main>
+<main id="pAdm" class="admin" hidden></main>
+<div id="bandeau" hidden></div>
+<main id="pMem">
+  <div class="col">
+    <section class="card">
+      <div class="row barre"><div class="onglets" id="onglets" role="tablist"></div><button class="btn g p" data-neuf="BTK">+ BOITACLIK</button><button class="btn g p" data-neuf="FS8">+ FS8</button></div>
+      <div id="vide" class="vide"><p>Créez une mémoire, ou partez d'une mémoire existante.</p><div class="row"><button class="btn" data-neuf="BTK">Mémoire BOITACLIK</button><button class="btn" data-neuf="FS8">Mémoire FS8</button><button class="btn g ouvrir">Ouvrir un fichier mémoire</button><a class="btn g" href="#exemples">Voir les exemples</a></div></div>
+      <div id="edit">
+        <div class="row tete"><label class="row">Nom <input id="memNom" class="mono"></label><input id="memDesc" aria-label="Description" placeholder="À quoi sert cette mémoire">
+          <button class="btn g p" id="memDup">Dupliquer</button><button class="btn d p" id="memSup">Supprimer</button></div>
+        <div id="nomKo" class="msg err" hidden></div>
+        <div id="plan"></div>
+        <div class="row actions"><button class="btn g p" id="bSerie" title="Recopie l'action choisie sur les encodeurs suivants en augmentant le numéro">Recopier en série</button><button class="btn g p" id="bEff" title="Remet l'action choisie comme à l'origine">Effacer l'action</button><button class="btn g p" id="bPrint">Imprimer le plan</button></div>
+        <div class="tb"><table class="act"><thead><tr><th class="c1"></th><th class="c2">Appareil</th><th>Message OSC</th><th class="c4">Mode</th><th class="c5">Argument</th><th class="c6" title="Texte libre, affiché sur le plan. Il n'est pas envoyé à la machine">Repère</th></tr></thead><tbody id="lignes"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+  <div class="col" id="droite">
+    <section class="card"><h2>À envoyer dans la machine</h2>
+      <p class="mono dl" id="dlNom"></p><div class="row"><button class="btn" id="bDl">Télécharger la mémoire</button><button class="btn g" id="bZip">Toutes (.zip)</button></div><div class="msg err" id="dlKo"></div>
+      <p class="note">Sur la page web de la machine&nbsp;: Tools &gt; Upload Memory, choisissez le fichier, puis rappelez-le dans Memory.</p></section>
+    <section class="card"><h2>Réseau de la machine</h2><div id="reseau"></div></section>
+  </div>
+</main>
+<main id="pExe" class="exemples" hidden>
+  <section class="card"><h2>Mémoires d'exemple</h2><p class="exd">Ajoutez-les à votre projet pour les modifier, ou téléchargez-les telles quelles.</p><div id="exFiltre"></div></section>
+  <section class="card" id="exLigne" hidden></section>
+  <div id="exListe"></div>
+</main>
+<main id="pSet" class="setup" hidden>
+    <section class="card"><h2>Appareils et logiciels pilotés <small id="nbDev"></small></h2>
+      <div class="row">
+        <select id="devType" aria-label="Type d'appareil" style="flex:1 1 150px"></select>
+        <input id="devNoms" class="mono" style="flex:2 1 170px" aria-label="Nom à ajouter" placeholder="BOITADMX" title="Le hostname de l'appareil. Plusieurs noms : séparez-les par des espaces">
+        <button class="btn" id="devAjout">Ajouter</button>
+        <button class="btn g" id="devJson" title="Ajoute les appareils d'un projet enregistré ici ou dans le séquenceur SNIFFER">Charger depuis un projet (.json)</button>
+        <input type="file" id="fDevs" accept=".json" hidden>
+      </div><div id="devs" style="margin-top:10px"></div></section>
+    <section class="card"><h2>Filtre des suggestions</h2>
+      <label class="note" for="filtreTxt" style="margin:0">Masquer les messages contenant</label>
+      <input id="filtreTxt" class="mono" style="width:100%;margin:3px 0 10px" placeholder="ex. flash, master">
+      <div id="filtres"></div></section>
+</main>
+<!--NOTICE-->
+<div id="sug" role="listbox" hidden></div><div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>

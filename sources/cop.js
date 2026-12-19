@@ -1,0 +1,3 @@
+async function copier(t, m) { try { await navigator.clipboard.writeText(t); } catch { const a = el("textarea", { value: t, style: "position:fixed;opacity:0" }); document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); if (!ok) return toast("Copie refusée par le navigateur : sélectionnez le texte à la main."); } toast(m); }
+const nomFichier = n => (n || "sans-nom").replace(/[\\/:*?"<>|]/g, "_");
+function telecharger(b, n) { const a = el("a", { href: URL.createObjectURL(b), download: n }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }

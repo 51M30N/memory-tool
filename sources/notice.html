@@ -1,0 +1,60 @@
+<main id="pNot" class="notice" hidden>
+  <article class="card">
+    <h2>Notice</h2>
+    <p>Cette page prépare les fichiers mémoire de la BOITACLIK et de la FS8. Elle ne parle pas directement aux machines&nbsp;: vous téléchargez un fichier, puis vous l'envoyez depuis la page web de la machine.</p>
+
+    <h3>En cinq étapes</h3>
+    <ol>
+      <li>Dans <a href="#setup">Setup</a>, ajoutez les appareils et logiciels à piloter.</li>
+      <li>Dans <a href="#memoires">Mémoires</a>, créez une mémoire BOITACLIK ou FS8, ou partez d'un <a href="#exemples">exemple</a>.</li>
+      <li>Cliquez sur un encodeur ou un bouton du plan, choisissez l'appareil, puis un message dans la liste.</li>
+      <li>Téléchargez la mémoire. Sur la page web de la machine&nbsp;: Tools &gt; Upload Memory.</li>
+      <li>Rappelez la mémoire dans la page Memory, et réglez l'IP et le port «&nbsp;isolé&nbsp;» dans la page Network.</li>
+    </ol>
+
+    <h3>Les modes</h3>
+    <table><tbody>
+      <tr><th>Nombre (Int)</th><td>Envoie le message avec un nombre entier.</td></tr>
+      <tr><th>Texte (String)</th><td>Envoie le message avec un mot. C'est aussi le seul moyen d'envoyer un nombre à virgule, si le logiciel accepte de le lire comme texte.</td></tr>
+      <tr><th>Flash</th><td>Envoie le nombre à l'appui, puis 0 au relâché.</td></tr>
+      <tr><th>Hold</th><td>Envoie un message à l'appui et un autre au relâché, avec le même nombre.</td></tr>
+      <tr><th>Mémoire (localPreset)</th><td>Rappelle une autre mémoire de la machine&nbsp;: pratique pour tourner des pages.</td></tr>
+    </tbody></table>
+    <p>Flash et Hold ne marchent pas sur la rotation des encodeurs. Une machine envoie toujours un seul argument&nbsp;: les messages qui en demandent plusieurs ne sont pas proposés.</p>
+
+    <h3>Encodeurs et inertie</h3>
+    <p>Les réglages «&nbsp;Les deux sens&nbsp;» remplissent la rotation − et la rotation + d'un coup. Avec l'argument <code>0</code>, le pas suit la vitesse&nbsp;: de 1 à 10, négatif vers la gauche. L'inertie demande un firmware BOITACLIK 4b38 ou FS8 1b20 au minimum.</p>
+
+    <h3>Aller plus vite sur la FS8</h3>
+    <p>Réglez l'encodeur 1, puis «&nbsp;Recopier en série&nbsp;»&nbsp;: la même action se copie sur les encodeurs suivants, avec un numéro qui augmente.</p>
+
+    <h3>Logiciels</h3>
+    <table><tbody>
+      <tr><th>D::Light</th><td>Le port 7000 est celui de nos exemples&nbsp;: vérifiez le port d'entrée OSC dans D::Light. Les messages <code>/shortcut</code> dépendent de la fenêtre active.</td></tr>
+      <tr><th>QLab</th><td>Port 53000. Si l'espace de travail demande un code d'accès pour l'OSC, autorisez l'accès sans code. La machine joint toujours un argument à ses messages, alors que QLab peut lire celui de <code>/go</code> comme un numéro de cue&nbsp;: essayez avant le spectacle. Les messages en <code>/+</code> demandent QLab 5.5.</td></tr>
+      <tr><th>Millumin</th><td>Port 5000 par défaut, à vérifier dans Millumin. Opacité et masters vont de 0 à 1&nbsp;: en nombre entier, c'est donc tout ou rien.</td></tr>
+      <tr><th>ETC Eos</th><td>Relevez dans Eos le port de réception OSC. Les touches sont proposées en Flash, pour envoyer l'appui et le relâché.</td></tr>
+    </tbody></table>
+
+    <h3>Nom d'une mémoire</h3>
+    <p>BOITACLIK&nbsp;: 23 caractères au plus, lettres sans accent, chiffres, <code>-</code> et <code>_</code>. FS8&nbsp;: 32 caractères, avec le point en plus. Le nom du fichier est le nom de la mémoire&nbsp;: si votre navigateur ajoute «&nbsp;(1)&nbsp;» au fichier, renommez-le avant de l'envoyer.</p>
+
+    <h3>Ouvrir une mémoire de la machine</h3>
+    <p>Sur la page Memory de la machine, téléchargez la mémoire, puis ouvrez le fichier ici. Les appareils sont devinés d'après les messages&nbsp;: vérifiez-les dans Setup.</p>
+
+    <h3>Enregistrer</h3>
+    <table><tbody>
+      <tr><th>Automatique</th><td>Le projet reste dans ce navigateur. N'ouvrez qu'un onglet à la fois.</td></tr>
+      <tr><th>Enregistrer un fichier</th><td>Un <code>.json</code> avec tout le projet&nbsp;: mémoires, descriptions, appareils, repères, filtres.</td></tr>
+      <tr><th>En ligne</th><td>Avec un compte&nbsp;: même contenu, accessible depuis tous vos ordinateurs.</td></tr>
+      <tr><th>Télécharger la mémoire</th><td>Le fichier pour la machine. Il ne contient ni description, ni repère, ni nom d'appareil.</td></tr>
+    </tbody></table>
+
+    <h3>Compte</h3>
+    <p>Le compte est facultatif et vaut pour tous les outils hardwareOSC en ligne. Après l'inscription, ouvrez le lien reçu par mail pour l'activer. Sur un ordinateur partagé, déconnectez-vous en effaçant le projet ouvert.</p>
+
+    <h3>Besoin d'aide&nbsp;?</h3>
+    <p>L'administrateur peut ouvrir vos projets enregistrés en ligne pour vous conseiller ou vous dépanner. S'il en modifie un, la date s'affiche à côté du projet et «&nbsp;Version d'avant&nbsp;» rouvre le vôtre.</p>
+    <p class="note">hardwareOSC · <a href="https://www.hardwareosc.com">hardwareosc.com</a> · <a href="mailto:contact@hardwareosc.com">contact@hardwareosc.com</a></p>
+  </article>
+</main>
