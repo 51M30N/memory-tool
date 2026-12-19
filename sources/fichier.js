@@ -18,15 +18,13 @@ function zip(fs) { const enc = new TextEncoder(), T = zip.T ||= Array.from({ len
 
 /* ===== Reconnaître à quel appareil s'adresse un message ===== */
 const connu = (t, a) => TYPES[t].cmds.find(c => c.re.test(a));
-const trouver = x => { const t = type(x.d); return t && connu(t, x.a); };
-/* associe les actions d'une mémoire importée à un appareil du projet ; en ajoute un si besoin */
+const trouver = (m, x) => { const t = type(m.d); return t && connu(t, x.a); };
+/* choisit l'appareil d'une mémoire importée d'après ses messages (une machine n'a qu'une cible IP) ; l'ajoute au projet si besoin */
 function attribuer(m, prefere) {
-  const acts = m.act.filter((x, i) => ctlDe(m.app, i) && !x.d && x.m !== 2 && !estLibre(m.app, i, x)), votes = {}; let nv = 0;
-  for (const x of acts) for (const t in TYPES) if (connu(t, x.a)) votes[t] = (votes[t] || 0) + 1;
-  const ordre = [...new Set([prefere, ...P.devices.map(d => d.type), ...Object.keys(votes).sort((a, b) => votes[b] - votes[a])])].filter(t => t && TYPES[t]);
-  if (!prefere) ordre.sort((a, b) => (votes[b] || 0) - (votes[a] || 0));
-  for (const x of acts) { const t = ordre.find(t => connu(t, x.a)); if (!t) continue; let d = P.devices.find(d => d.type === t); if (!d) { d = { host: nomLibre(TYPES[t].nom.replace(/::/g, "").replace(/[^A-Za-z0-9-]+/g, "-").replace(/-+$/, "")), type: t, mems: "", port: "" }; P.devices.push(d); nv++; } x.d = d.host; }
-  return nv;
+  const votes = {}; m.act.forEach((x, i) => { if (ctlDe(m.app, i) && x.m !== 2 && !estLibre(m.app, i, x)) for (const t in TYPES) if (connu(t, x.a)) votes[t] = (votes[t] || 0) + 1; });
+  const la = t => P.devices.some(d => d.type === t) ? 1 : 0, t = prefere || Object.keys(votes).sort((a, b) => votes[b] - votes[a] || la(b) - la(a))[0]; if (!t) return 0;
+  let d = P.devices.find(d => d.type === t); if (d) { m.d = d.host; return 0; }
+  d = { host: nomLibre(nomDefaut(t)), type: t, mems: "", port: "" }; P.devices.push(d); m.d = d.host; return 1;
 }
 function nomLibre(b) { let n = b, k = 2; while (dev(n)) n = b + "-" + k++; return n; }
 
@@ -42,7 +40,7 @@ function controler(m, i) {
   if (rot && x.m > 2) W((x.m === 3 ? "Flash" : "Hold") + " ne marche pas sur la rotation : rien ne sera envoyé");
   if (x.m === 4) { const q = adrKo(x.s); if (q || x.s === "nope") E("Message au relâché : " + (x.s === "nope" ? "à remplir" : q.toLowerCase())); }
   if (x.m === 0 && !x.s) W("Texte vide");
-  const t = type(x.d); if (!t || TYPES[t].libre || estLibre(m.app, i, x)) return r;
+  const t = type(m.d); if (!t || TYPES[t].libre || estLibre(m.app, i, x)) return r;
   const c = connu(t, x.a); if (!c) { const c2 = TYPES[t].cmds.find(c => c.ren.test(x.a)); W(c2 ? "Majuscules : écrire " + c2.adr.replace("{n}", "n") : "Message inconnu pour " + TYPES[t].nom); return r; }
   if (requis(c) > 1) W("Ce message attend " + requis(c) + " arguments, la machine n'en envoie qu'un");
   if (c.n) { const n = +x.a.match(c.re)[1]; if (n < c.n[0] || n > c.n[1]) W(`Numéro entre ${c.n[0]} et ${c.n[1]}`); }
@@ -60,22 +58,22 @@ const envoyable = c => !c.cache && requis(c) < 2;
 function visible(t, c) { if (!envoyable(c) || !catVisible(t, c.cat) || P.filtre.cmds[t + "|" + c.adr] === false) return false; const s = c.adr.toLowerCase(); return !filtreMots().some(m => s.includes(m)); }
 const contient = (q, ...xs) => { const t = xs.join(" ").toLowerCase(); return q.split(/\s+/).every(w => t.includes(w)); }; /* tous les mots, dans n'importe quel ordre */
 function sugAdresses(m, i, saisi) {
-  const x = m.act[i], t = type(x.d), q = saisi.toLowerCase(), o = [], vus = new Set(); if (!t) return o;
+  const x = m.act[i], t = type(m.d), q = saisi.toLowerCase(), o = [], vus = new Set(); if (!t) return o;
   const tape = (saisi.match(/(\d+)/) || [])[1], no = ctlDe(m.app, i).no || 1, num = c => { const n = +(tape || no); return c && c.n ? (n >= c.n[0] && n <= c.n[1] ? n : c.n[0]) : n; };
   if (rotation(m.app, i)) for (const [lib, a1, v1 = 0, a2 = a1, v2 = v1] of ENCODEURS[t] || []) { const c = connu(t, a1.replace("{n}", 1)); if (c && filtreMots().some(w => a1.toLowerCase().includes(w))) continue; const f = s => s.replace("{n}", num(c));
     if (!contient(q, lib, f(a1), f(a2), a1.replace("{n}", ""))) continue; o.push({ v: f(lib), t: "Les deux sens : " + (a1 === a2 ? f(a1) : f(a1) + " et " + f(a2)) + (v1 === 0 ? ", avec inertie" : a1 === a2 ? " " + v1 + " / " + v2 : ""), paire: [[f(a1), v1], [f(a2), v2]] }); }
   for (const c of TYPES[t].cmds) { if (!visible(t, c)) continue; const v = c.adr.replace("{n}", c.n ? num(c) : "").replace("{nom}", c.ex || "nom"); if (!contient(q, v, c.adr.replace(/\{\w+\}/, ""), c.desc)) continue; o.push({ v, t: c.desc + (c.n ? ` · n° ${c.n[0]} à ${c.n[1]}` : ""), c }); vus.add(v); }
-  for (const y of toutes()) { if (y.x === x || y.x.m === 2 || y.x.d !== x.d || vus.has(y.x.a) || connu(t, y.x.a) || !contient(q, y.x.a)) continue; vus.add(y.x.a); o.push({ v: y.x.a, t: "Déjà utilisé dans ce projet" }); }
+  for (const y of toutes()) { if (y.x === x || y.x.m === 2 || y.m.d !== m.d || vus.has(y.x.a) || connu(t, y.x.a) || !contient(q, y.x.a)) continue; vus.add(y.x.a); o.push({ v: y.x.a, t: "Déjà utilisé dans ce projet" }); }
   return o;
 }
 function sugMemoires(m, q) { return P.memoires.filter(y => y !== m && y.app === m.app && contient(q.toLowerCase(), y.nom)).map(y => ({ v: y.nom, t: y.desc.length > 110 ? y.desc.slice(0, 108) + "…" : y.desc })); }
 function sugArg(m, i, saisi) {
-  const x = m.act[i], c = trouver(x), p = c && c.ps[0], vals = new Map(), q = saisi.toLowerCase(), t = type(x.d), d = dev(x.d);
+  const x = m.act[i], c = trouver(m, x), p = c && c.ps[0], vals = new Map(), q = saisi.toLowerCase(), t = type(m.d), d = dev(m.d);
   if (rotation(m.app, i) && (!p || p.t !== "s" && p.t !== "m") && x.m !== 0) { const s = role(m.app, i) === "moins" ? "-" : ""; vals.set("0", "Inertie : pas de 1 à 10 selon la vitesse, dans le bon sens"); vals.set(s + "1", "Pas fixe"); vals.set(s + "5", "Pas fixe"); }
   if (p) { if (p.t === "m" && d) d.mems.split(/[,;\s]+/).filter(Boolean).forEach(v => vals.set(v, "Mémoire de " + d.host)); p.vals.forEach(v => vals.has(v) || vals.set(v, ""));
     if (p.t === "m" && /DMX/.test(t)) [...Array(16).keys()].forEach(n => vals.has("cue" + (n + 1)) || vals.set("cue" + (n + 1), "")); if (p.t === "m" && t === "PIXLED") [...Array(8).keys()].forEach(n => vals.has("QLmemory_" + (n + 1)) || vals.set("QLmemory_" + (n + 1), ""));
     if (p.t === "m" && (t === "BOITACLIK" || t === "FS8")) P.memoires.filter(y => APP[y.app].nom === t).forEach(y => vals.set(y.nom, "Mémoire du projet")); }
-  for (const y of toutes()) if (y.x !== x && y.x.a === x.a && y.x.d === x.d && y.x.m < 2) { const v = y.x.m ? txt(y.x.i) : y.x.s; if (!vals.has(v) && v !== "0") vals.set(v, "Déjà utilisé"); }
+  for (const y of toutes()) if (y.x !== x && y.x.a === x.a && y.m.d === m.d && y.x.m < 2) { const v = y.x.m ? txt(y.x.i) : y.x.s; if (!vals.has(v) && v !== "0") vals.set(v, "Déjà utilisé"); }
   const complet = vals.has(saisi);
   return { titre: p ? [[true, p.n + (p.min !== null && p.max < 32767 ? ` ${p.min} à ${p.max}` : "")]] : null, o: [...vals].filter(([v]) => !q || complet || v.toLowerCase().includes(q)).map(([v, t]) => ({ v, t })) };
 }

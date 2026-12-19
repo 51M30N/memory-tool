@@ -3,11 +3,12 @@
     <h2>Notice</h2>
     <p>Cette page prépare les fichiers mémoire de la BOITACLIK et de la FS8. Elle ne parle pas directement aux machines&nbsp;: vous téléchargez un fichier, puis vous l'envoyez depuis la page web de la machine.</p>
 
-    <h3>En cinq étapes</h3>
+    <h3>En six étapes</h3>
     <ol>
       <li>Dans <a href="#setup">Setup</a>, ajoutez les appareils et logiciels à piloter.</li>
       <li>Dans <a href="#memoires">Mémoires</a>, créez une mémoire BOITACLIK ou FS8, ou partez d'un <a href="#exemples">exemple</a>.</li>
-      <li>Cliquez sur un encodeur ou un bouton du plan, choisissez l'appareil, puis un message dans la liste.</li>
+      <li>Choisissez l'appareil piloté par cette mémoire, à côté de son nom.</li>
+      <li>Cliquez sur un encodeur ou un bouton du plan, puis choisissez un message dans la liste.</li>
       <li>Téléchargez la mémoire. Sur la page web de la machine&nbsp;: Tools &gt; Upload Memory.</li>
       <li>Rappelez la mémoire dans la page Memory, et réglez l'IP et le port «&nbsp;isolé&nbsp;» dans la page Network.</li>
     </ol>
@@ -21,6 +22,9 @@
       <tr><th>Mémoire (localPreset)</th><td>Rappelle une autre mémoire de la machine&nbsp;: pratique pour tourner des pages.</td></tr>
     </tbody></table>
     <p>Flash et Hold ne marchent pas sur la rotation des encodeurs. Une machine envoie toujours un seul argument&nbsp;: les messages qui en demandent plusieurs ne sont pas proposés.</p>
+
+    <h3>Un appareil par mémoire</h3>
+    <p>La machine envoie tous les messages d'une mémoire vers une seule adresse IP et un seul port, la ligne «&nbsp;isolé&nbsp;» de la page Network. Une mémoire pilote donc un seul appareil. Si la mémoire suivante en pilote un autre, changez aussi ce réglage.</p>
 
     <h3>Encodeurs et inertie</h3>
     <p>Les réglages «&nbsp;Les deux sens&nbsp;» remplissent la rotation − et la rotation + d'un coup. Avec l'argument <code>0</code>, le pas suit la vitesse&nbsp;: de 1 à 10, négatif vers la gauche. L'inertie demande un firmware BOITACLIK 4b38 ou FS8 1b20 au minimum.</p>

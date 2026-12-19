@@ -15,20 +15,21 @@ const rotation = (app, i) => ["moins", "plus"].includes(role(app, i));
 const couple = (app, i) => { const c = ctlDe(app, i); return rotation(app, i) ? c.e.find(x => x[1] === (role(app, i) === "moins" ? "plus" : "moins"))[0] : -1; };
 
 /* ===== Projet : des mémoires et les appareils qu'elles pilotent ===== */
-const libre = (app, i) => ({ a: APP[app].def[i], s: "nope", i: 1, m: 1, d: "", n: "" });
+const libre = (app, i) => ({ a: APP[app].def[i], s: "nope", i: 1, m: 1, n: "" });
 const estLibre = (app, i, x) => x.m === 1 && x.a === APP[app].def[i];
-const memVide = (app, nom) => ({ id: uid(), app, nom, desc: "", act: APP[app].def.map((_, i) => libre(app, i)), rz: ["nope", 1, 1] });
+const memVide = (app, nom) => ({ id: uid(), app, nom, desc: "", d: "", act: APP[app].def.map((_, i) => libre(app, i)), rz: ["nope", 1, 1] });
 const projetVide = () => ({ app: "editeur-memoires", v: 1, nom: "", desc: "", devices: [], memoires: [], filtre: { txt: "", cats: {}, cmds: {} } });
 let P = projetVide(), S = 0, sel = -1, ligneEnLigne = null;
 const mem = () => P.memoires[S], dev = h => P.devices.find(d => d.host === h), type = h => (dev(h) || {}).type, coul = h => (TYPES[type(h)] || { coul: "transparent" }).coul;
 const toutes = () => P.memoires.flatMap(m => m.act.map((x, i) => ({ m, x, i })).filter(y => ctlDe(m.app, y.i)));
+const frequent = l => { const n = {}; l.filter(Boolean).forEach(x => n[x] = (n[x] || 0) + 1); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ""; }; /* anciens projets : appareil par action */
 const txt = x => x == null ? "" : String(x);
 function normaliser(p) {
   if (!p || !Array.isArray(p.memoires)) throw new Error("Ce fichier n'est pas un projet de l'éditeur de mémoires.");
   const b = projetVide(), ent = (x, d) => Number.isInteger(+x) && txt(x).trim() !== "" ? +x : d; b.nom = txt(p.nom); b.desc = txt(p.desc);
   b.devices = (Array.isArray(p.devices) ? p.devices : []).map(d => ({ host: txt(d.host), type: TYPES[d.type] ? d.type : "AUTRE", mems: txt(d.mems), port: txt(d.port) })).filter(d => d.host);
-  b.memoires = p.memoires.filter(m => APP[m.app]).map(m => ({ id: txt(m.id) || uid(), app: m.app, nom: txt(m.nom), desc: txt(m.desc), rz: Array.isArray(m.rz) && m.rz.length === 3 ? [txt(m.rz[0]), ent(m.rz[1], 1), ent(m.rz[2], 1)] : ["nope", 1, 1],
-    act: APP[m.app].def.map((_, i) => { const x = (m.act || [])[i]; return x ? { a: txt(x.a), s: txt(x.s), i: ent(x.i, txt(x.i)), m: MODES.some(y => y[0] === +x.m) ? +x.m : 1, d: txt(x.d), n: txt(x.n) } : libre(m.app, i); }) }));
+  b.memoires = p.memoires.filter(m => APP[m.app]).map(m => ({ id: txt(m.id) || uid(), app: m.app, nom: txt(m.nom), desc: txt(m.desc), d: txt(m.d) || frequent((m.act || []).map(x => x && txt(x.d))), rz: Array.isArray(m.rz) && m.rz.length === 3 ? [txt(m.rz[0]), ent(m.rz[1], 1), ent(m.rz[2], 1)] : ["nope", 1, 1],
+    act: APP[m.app].def.map((_, i) => { const x = (m.act || [])[i]; return x ? { a: txt(x.a), s: txt(x.s), i: ent(x.i, txt(x.i)), m: MODES.some(y => y[0] === +x.m) ? +x.m : 1, n: txt(x.n) } : libre(m.app, i); }) }));
   const f = p.filtre || {}; b.filtre = { txt: txt(f.txt), cats: { ...(f.cats || {}) }, cmds: { ...(f.cmds || {}) } };
   return b;
 }

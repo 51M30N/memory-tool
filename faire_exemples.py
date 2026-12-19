@@ -5,7 +5,8 @@ def lire(app, f): return [l.rstrip('\r') for l in open(f'{D}/ex/{app}/{f}', enco
 CORR = {  # erreurs de saisie corrigées dans la copie en ligne : fichier -> {ligne (base 0): (avant, après)}
   'DBWheel-5': {5: ('/dynamicBottom/wheel4/scaleOne', '/dynamicBottom/wheel5/scaleOne'), 6: ('/dynamicBottom/wheel4/scaleOne', '/dynamicBottom/wheel5/scaleOne')},
   'DBWheel-6': {5: ('/dynamicBottom/wheel4/scaleOne', '/dynamicBottom/wheel6/scaleOne'), 6: ('/dynamicBottom/wheel4/scaleOne', '/dynamicBottom/wheel6/scaleOne')},
-  'QLmemory-recall': {66 + 31 * 2 + 1: ('1', '0')}, 'memory-recall': {66 + 31 * 2 + 1: ('1', '0')},
+  'QLmemory-recall': {66 + 31 * 2 + 1: ('1', '0')}, 'memory-recall': {66 + 31 * 2 + 1: ('1', '0'), 29: ('/brightness', '/left/8'), 30: ('/brightness', '/right/8')},
+  'DL-Sub-9-10-inertie-f': {3: ('/empty', '/central/push')}, 'Delta2moteur': {3: ('/setzero/', '/setzero')},
   'FS-PlayFILE': {21: ('/playFILE', '/left/6')},
 }
 G = []
@@ -68,6 +69,6 @@ g('FS8', 'BOITAMP3', 'Lecteur MP3', "Piloter une BOITAMP3.",
 g('FS8', 'PIXLED', 'Mémoires PixLed', "",
   ('QLmemory-recall', "Appuis : QLmemory_1 à 8, touches : memory-1 à 8. Encodeur 8 : luminosité par pas de 15. Les autres encodeurs sont libres."))
 g('FS8', 'SNIFFER', 'Séquences du Sniffer', "",
-  ('memory-recall', "Touches : séquences memory-1 à 8, appuis : memory-9 à 16. Les encodeurs sont libres ; l'encodeur 8 envoie /brightness, utile à un PixLed."))
+  ('memory-recall', "Touches : séquences memory-1 à 8, appuis : memory-9 à 16. Les encodeurs sont libres."))
 open(f'{D}/sources/exemples.js', 'w', encoding='utf8').write('/* Mémoires d\'exemple, fabriqué par faire_exemples.py */\nconst EXEMPLES = ' + json.dumps(G, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n')
 print(len(G), sum(len(x['mems']) for x in G))

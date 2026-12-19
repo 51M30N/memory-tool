@@ -5,29 +5,28 @@ const resume = (m, i) => { const x = m.act[i]; if (x.n) return x.n; if (x.m === 
 function rendreOnglets() {
   $("onglets").replaceChildren(...P.memoires.map((m, i) => el("button", { role: "tab", "aria-selected": String(i === S), onclick: () => changer(i) }, m.nom || "(sans nom)", el("small", {}, APP[m.app].nom))));
   const m = mem(); $("edit").hidden = !m; $("vide").hidden = !!m; $("droite").hidden = !m; $("pMem").classList.toggle("seul", !m);
-  if (m) { if (document.activeElement !== $("memNom")) $("memNom").value = m.nom; if (document.activeElement !== $("memDesc")) $("memDesc").value = m.desc; $("memNom").maxLength = 60; $("bSerie").hidden = m.app !== "FS8"; }
+  if (m) { if (document.activeElement !== $("memNom")) $("memNom").value = m.nom; if (document.activeElement !== $("memDesc")) $("memDesc").value = m.desc; $("memDev").replaceChildren(...optDev(m.d)); $("memDevP").style.background = coul(m.d); $("memNom").maxLength = 60; $("bSerie").hidden = m.app !== "FS8"; }
 }
 function changer(i) { S = i; sel = -1; fermerSug(); rendreOnglets(); rendreTableau(); sauver(); }
 function rendrePlan() { const m = mem(), A = APP[m.app]; $("plan").className = "plan " + m.app;
-  $("plan").replaceChildren(...A.ctl.map(c => { const b = ([i, r]) => { const x = m.act[i], t = resume(m, i), ko = controler(m, i).some(q => q[0] === "err"); return el("button", { cls: "pl " + r + (t ? "" : " lib") + (ko ? " ko" : ""), "data-i": i, "aria-label": c.nom + ", " + R[r] + " : " + (t || "libre"), title: x.m === 2 ? "Rappelle " + x.s : x.a + " " + argTexte(x), style: "--c:" + (t && x.m !== 2 ? coul(x.d) : "transparent"), onclick: () => choisirLigne(i, true) }, el("i", {}, { moins: "−", plus: "+", push: "●", key: "■" }[r]), el("span", {}, ...(t || "libre").split("/").flatMap((z, k) => k ? ["/", el("wbr"), z] : [z]))); };
+  $("plan").replaceChildren(...A.ctl.map(c => { const b = ([i, r]) => { const x = m.act[i], t = resume(m, i), ko = controler(m, i).some(q => q[0] === "err"); return el("button", { cls: "pl " + r + (t ? "" : " lib") + (ko ? " ko" : ""), "data-i": i, "aria-label": c.nom + ", " + R[r] + " : " + (t || "libre"), title: x.m === 2 ? "Rappelle " + x.s : x.a + " " + argTexte(x), style: "--c:" + (t && x.m !== 2 ? coul(m.d) : "transparent"), onclick: () => choisirLigne(i, true) }, el("i", {}, { moins: "−", plus: "+", push: "●", key: "■" }[r]), el("span", {}, ...(t || "libre").split("/").flatMap((z, k) => k ? ["/", el("wbr"), z] : [z]))); };
     return el("div", { cls: "ctl" }, el("b", {}, c.nom), ...c.e.map(b)); })); marquer(); }
 function choisirLigne(i, va) { sel = i; marquer(); if (va) { const tr = $("lignes").querySelector(`tr[data-i="${i}"]`); tr.scrollIntoView({ block: "center" }); tr.querySelector(".adr, .arg").focus({ preventScroll: true }); } }
 function marquer() { document.querySelectorAll("#lignes tr[data-i], #plan button").forEach(n => n.classList.toggle("sel", +n.dataset.i === sel)); $("bEff").disabled = $("bSerie").disabled = sel < 0; }
-const optDev = v => { const o = [["", "—"], ...P.devices.map(d => [d.host, d.host])]; if (v && !dev(v)) o.push([v, v + " (absent)"]); return o.map(([a, b]) => el("option", { value: a, selected: a === v }, b)); };
+const optDev = v => { const o = [["", "à choisir"], ...P.devices.map(d => [d.host, d.host]), ["+", "Ajouter dans Setup…"]]; if (v && !dev(v)) o.push([v, v + " (absent)"]); return o.map(([a, b]) => el("option", { value: a, selected: a === v }, b)); };
 function combo(cls, label, val, ouvre, saisie) { const n = el("input", { cls: "mono " + cls, role: "combobox", "aria-expanded": "false", autocomplete: "off", spellcheck: false, "aria-label": label, value: val });
   n.addEventListener("focus", () => { n.dataset.neuf = 1; ouvre(n); }); n.addEventListener("click", () => $("sug").hidden && ouvre(n)); n.addEventListener("input", () => { delete n.dataset.neuf; saisie(n.value); ouvre(n); });
   n.addEventListener("keydown", e => toucheSug(e)); n.addEventListener("blur", () => setTimeout(() => { if (sug.inp === n && document.activeElement !== n) fermerSug(); }, 150)); return n; }
 function rendreTableau() {
   fermerSug(); const m = mem(); if (!m) return; const lignes = [];
-  for (const c of APP[m.app].ctl) { lignes.push(el("tr", { cls: "grp" }, el("th", { colSpan: 6, scope: "rowgroup" }, c.nom))); for (const [i, r] of c.e) lignes.push(ligne(m, i, r, c)); }
+  for (const c of APP[m.app].ctl) { lignes.push(el("tr", { cls: "grp" }, el("th", { colSpan: 5, scope: "rowgroup" }, c.nom))); for (const [i, r] of c.e) lignes.push(ligne(m, i, r, c)); }
   $("lignes").replaceChildren(...lignes); etat();
 }
 function ligne(m, i, r, c) {
   const x = m.act[i], rot = rotation(m.app, i), quoi = c.nom + " " + R[r], j = couple(m.app, i), maj = (k, v) => { memo("c" + m.id + i + k); x[k] = v; etat(); sauver(); }, refaire = foc => { rendreTableau(); sauver(); if (foc) { const n = $("lignes").querySelector(`tr[data-i="${i}"] ${foc}`); if (n) { n.focus(); return n; } } };
-  const iP = el("select", { "aria-label": "Appareil, " + quoi, onchange: e => { memo(); x.d = e.target.value; if (j >= 0 && !m.act[j].d) m.act[j].d = x.d; refaire(".adr"); } }, optDev(x.d));
   const iM = el("select", { "aria-label": "Mode, " + quoi, onchange: e => { memo(); const v = +e.target.value; if (v === 2 && x.m !== 2) { x.a = "localPreset"; if (x.s !== "nope" && !P.memoires.some(y => y.nom === x.s)) x.s = "nope"; } else if (x.m === 2) { x.a = APP[m.app].def[i]; x.s = "nope"; } if (v === 4 && x.s[0] !== "/") x.s = x.a[0] === "/" ? x.a : "nope"; if (v === 3 && +x.i === 0) x.i = 1; if (v === 0 && x.s === "nope" && x.m !== 2) x.s = txt(x.i); if (v === 1 && x.m === 0 && entier(x.s)) x.i = +x.s; x.m = v; refaire(v === 2 ? ".arg" : ""); } }, MODES.filter(y => !rot || y[0] < 3 || y[0] === x.m).map(([v, t]) => el("option", { value: v, selected: v === x.m }, t)));
-  const ouvreA = n => { const c0 = trouver(x); ouvrirSug(n, type(x.d) ? null : [[false, P.devices.length ? "Choisissez un appareil pour avoir des suggestions" : "Ajoutez vos appareils dans Setup pour avoir des suggestions"]], sugAdresses(m, i, n.dataset.neuf && (c0 || estLibre(m.app, i, x)) ? "" : n.value), s => {
-      memo(); if (s.paire) { const [p, q] = r === "moins" ? [i, j] : [j, i]; [[p, 0], [q, 1]].forEach(([k, z]) => { m.act[k].d = x.d; poserCmd(m, k, s.paire[z][0], connu(type(x.d), s.paire[z][0]), s.paire[z][1]); }); }
+  const ouvreA = n => { const c0 = trouver(m, x); ouvrirSug(n, type(m.d) ? null : [[false, P.devices.length ? "Choisissez l'appareil de la mémoire, en haut, pour avoir des suggestions" : "Ajoutez vos appareils dans Setup pour avoir des suggestions"]], sugAdresses(m, i, n.dataset.neuf && (c0 || estLibre(m.app, i, x)) ? "" : n.value), s => {
+      memo(); if (s.paire) { const [p, q] = r === "moins" ? [i, j] : [j, i]; [[p, 0], [q, 1]].forEach(([k, z]) => { poserCmd(m, k, s.paire[z][0], connu(type(m.d), s.paire[z][0]), s.paire[z][1]); }); }
       else if (s.c && s.c === c0) x.a = s.v; else poserCmd(m, i, s.v, s.c); const n2 = refaire(".adr"), k = x.a.match(/\d+/), ex = s.c && s.c.ex && x.a.indexOf(s.c.ex);
       if (n2) { if (ex > 0) n2.setSelectionRange(ex, ex + s.c.ex.length); else if (k) n2.setSelectionRange(k.index, k.index + k[0].length); fermerSug(); } }); };
   const iA = x.m === 2 ? el("div", { cls: "aide mono fixe" }, "localPreset") : combo("adr", "Message OSC, " + quoi, estLibre(m.app, i, x) ? "" : x.a, ouvreA, v => { const av = x.a; v = v.trim() || APP[m.app].def[i]; memo("a" + m.id + i); x.a = v; if (j >= 0 && m.act[j].a === av && m.act[j].m !== 2) { m.act[j].a = v; const o = $("lignes").querySelector(`tr[data-i="${j}"] .adr`); if (o) o.value = v; } etat(); sauver(); }); if (x.m !== 2) iA.placeholder = APP[m.app].def[i];
@@ -36,8 +35,8 @@ function ligne(m, i, r, c) {
   const arg = x.m === 1 ? champN("arg", "Nombre") : x.m === 3 ? champN("arg", "Valeur à l'appui")
     : x.m === 0 ? champS("Texte", n => { const s = sugArg(m, i, n.dataset.neuf ? "" : n.value); ouvrirSug(n, s.titre, s.o, v => { memo(); x.s = v.v; refaire(".arg"); fermerSug(); }); })
     : x.m === 2 ? champS("Mémoire à rappeler", n => ouvrirSug(n, [[false, "Mémoires " + APP[m.app].nom + " du projet"]], sugMemoires(m, n.dataset.neuf ? "" : n.value), v => { memo(); x.s = v.v; refaire(".arg"); fermerSug(); }))
-    : el("div", { cls: "hold" }, champN("", "Nombre"), el("label", {}, "Au relâché", champS("Message au relâché", n => ouvrirSug(n, null, type(x.d) ? TYPES[type(x.d)].cmds.filter(c => visible(type(x.d), c) && contient(n.dataset.neuf ? "" : n.value.toLowerCase(), c.adr, c.desc)).map(c => ({ v: c.adr.replace("{n}", ctlDe(m.app, i).no || 1).replace("{nom}", c.ex || "nom"), t: c.desc })) : [], v => { memo(); x.s = v.v; refaire(".arg"); fermerSug(); }))));
-  const tr = el("tr", { "data-i": i }, el("td", { cls: "rl", onclick: () => choisirLigne(i) }, R[r]), el("td", {}, iP), el("td", {}, iA, el("div", { cls: "ctl" })), el("td", {}, iM), el("td", {}, arg, el("div", { cls: "aide expl" })), el("td", {}, el("input", { "aria-label": "Repère, " + quoi, value: x.n, oninput: e => maj("n", e.target.value) })));
+    : el("div", { cls: "hold" }, champN("", "Nombre"), el("label", {}, "Au relâché", champS("Message au relâché", n => ouvrirSug(n, null, type(m.d) ? TYPES[type(m.d)].cmds.filter(c => visible(type(m.d), c) && contient(n.dataset.neuf ? "" : n.value.toLowerCase(), c.adr, c.desc)).map(c => ({ v: c.adr.replace("{n}", ctlDe(m.app, i).no || 1).replace("{nom}", c.ex || "nom"), t: c.desc })) : [], v => { memo(); x.s = v.v; refaire(".arg"); fermerSug(); }))));
+  const tr = el("tr", { "data-i": i }, el("td", { cls: "rl", onclick: () => choisirLigne(i) }, R[r]), el("td", {}, iA, el("div", { cls: "ctl" })), el("td", {}, iM), el("td", {}, arg, el("div", { cls: "aide expl" })), el("td", {}, el("input", { "aria-label": "Repère, " + quoi, value: x.n, oninput: e => maj("n", e.target.value) })));
   tr.addEventListener("focusin", () => { if (sel !== i) { sel = i; marquer(); } }); return tr;
 }
 /* met à jour contrôles, plan et colonne de droite sans toucher aux champs en cours de saisie */
@@ -51,24 +50,21 @@ function etat() {
 function rendreDroite() {
   const m = mem(), n = erreurs(m), memes = P.memoires.filter(y => y.app === m.app);
   $("dlNom").textContent = m.nom || "(sans nom)"; $("bDl").disabled = n > 0; $("dlKo").textContent = n ? (n > 1 ? n + " erreurs à corriger" : "Une erreur à corriger") + " avant de télécharger" : ""; $("bZip").hidden = P.memoires.length < 2;
-  const ds = [...new Set(m.act.filter((x, i) => x.m !== 2 && x.d && dev(x.d) && !estLibre(m.app, i, x)).map(x => x.d))].map(dev), port = d => d.port || TYPES[d.type].port || (TYPES[d.type].logiciel || TYPES[d.type].libre ? "" : "8888"), ps = [...new Set(ds.map(port))], L = [];
-  if (!ds.length) L.push(el("p", { cls: "note" }, "Choisissez un appareil pour vos actions : le réglage réseau s'affiche ici."));
-  else { L.push(el("p", {}, "Page Network, ligne ", el("b", {}, "isolé"), " :"), el("table", { cls: "res" }, el("tbody", {}, el("tr", {}, el("th", {}, "IP"), el("td", {}, ds.length === 1 ? "celle de " + ds[0].host : "255.255.255.255")), el("tr", {}, el("th", {}, "Port"), el("td", {}, ps.length === 1 ? ps[0] || "port d'entrée OSC réglé dans " + TYPES[ds[0].type].nom : "voir ci-dessous")))));
-    if (ds.length > 1) L.push(el("p", { cls: "note" }, "Plusieurs appareils : 255.255.255.255 envoie à tout le réseau."));
-    if (ps.length > 1) L.push(el("p", { cls: "msg warn" }, "La " + APP[m.app].nom + " envoie sur un seul port. Réglez le même port d'entrée partout : " + ds.map(d => d.host + " " + (port(d) || "?")).join(", ") + "."));
-    if (ds.length === 1 && TYPES[ds[0].type].logiciel && ps[0]) L.push(el("p", { cls: "note" }, "Port à vérifier dans " + TYPES[ds[0].type].nom + ".")); }
+  const d = dev(m.d), T = d && TYPES[d.type], port = d && (d.port || T.port || (T.logiciel || T.libre ? "" : "8888"));
+  const L = !d ? [el("p", { cls: "note" }, "Choisissez l'appareil piloté : le réglage réseau s'affiche ici.")] : [el("p", {}, "Page Network, ligne ", el("b", {}, "isolé"), " :"), el("table", { cls: "res" }, el("tbody", {}, el("tr", {}, el("th", {}, "IP"), el("td", {}, "celle de " + d.host)), el("tr", {}, el("th", {}, "Port"), el("td", {}, port || "port d'entrée OSC réglé dans " + T.nom)))), T.logiciel && port ? el("p", { cls: "note" }, "Port à vérifier dans " + T.nom + ".") : ""];
   $("reseau").replaceChildren(...L);
 }
 
 /* ===== Actions ===== */
 function ajouterMem(m) { memo(); P.memoires.push(m); changer(P.memoires.length - 1); }
 function nomNeuf(app, b) { const A = APP[app]; let n = b.slice(0, A.max), k = 2; while (P.memoires.some(m => m.app === app && m.nom === n)) { const s = "-" + k++; n = b.slice(0, A.max - s.length) + s; } return n; }
-for (const a of ["BTK", "FS8"]) for (const b of document.querySelectorAll(`[data-neuf="${a}"]`)) b.onclick = () => { ajouterMem(memVide(a, nomNeuf(a, "memoire-1"))); $("memNom").focus(); $("memNom").select(); };
+for (const a of ["BTK", "FS8"]) for (const b of document.querySelectorAll(`[data-neuf="${a}"]`)) b.onclick = () => { const n = memVide(a, nomNeuf(a, "memoire-1")); n.d = mem() ? mem().d : P.devices.length === 1 ? P.devices[0].host : ""; ajouterMem(n); $("memNom").focus(); $("memNom").select(); };
 $("memNom").oninput = e => { const m = mem(), av = m.nom; memo("nom" + m.id); m.nom = e.target.value.trim(); if (av) toutes().forEach(y => { if (y.x.m === 2 && y.x.s === av && y.m.app === m.app) y.x.s = m.nom; }); rendreOnglets(); etat(); $("lignes").querySelectorAll("tr[data-i]").forEach(tr => { const x = m.act[+tr.dataset.i]; if (x.m === 2) tr.querySelector(".arg").value = x.s; }); sauver(); };
 $("memDesc").oninput = e => { memo("desc" + mem().id); mem().desc = e.target.value; sauver(); };
+$("memDev").onchange = e => { if (e.target.value === "+") { e.target.value = mem().d; location.hash = "#setup"; return; } memo(); mem().d = e.target.value; rendreOnglets(); rendreTableau(); sauver(); };
 $("memDup").onclick = () => { const m = JSON.parse(JSON.stringify(mem())); m.id = uid(); m.nom = nomNeuf(m.app, m.nom || "memoire"); ajouterMem(m); };
 $("memSup").onclick = () => { const m = mem(); memo(); P.memoires.splice(S, 1); changer(Math.max(0, S - 1)); toast("« " + m.nom + " » supprimée. Annuler la remet."); };
-$("bEff").onclick = () => { if (sel < 0) return; memo(); const m = mem(), d = m.act[sel].d; m.act[sel] = { ...libre(m.app, sel), d }; rendreTableau(); sauver(); };
+$("bEff").onclick = () => { if (sel < 0) return; memo(); const m = mem(); m.act[sel] = libre(m.app, sel); rendreTableau(); sauver(); };
 $("bPrint").onclick = () => print();
 /* recopie une action sur les encodeurs ou touches suivants en augmentant un numéro */
 $("bSerie").onclick = () => { const m = mem(), i = sel; if (i < 0 || m.app !== "FS8") return; const x = m.act[i], k0 = i >> 2, r = i & 3, rot = r === 1 || r === 2; if (k0 === 7) return toast("C'est déjà la dernière colonne"); const chA = x.m !== 2 && /\d/.test(x.a), chV = x.m === 2 || x.m === 0 ? /\d/.test(x.s) : !(rot && +x.i === 0);
@@ -90,7 +86,7 @@ function ajouterDevs(p) { if (!p || !Array.isArray(p.devices)) throw new Error("
 $("devJson").onclick = () => $("fDevs").click(); $("fDevs").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { ajouterDevs(JSON.parse(await f.text())); } catch (x) { toast(x instanceof SyntaxError ? "Fichier projet illisible" : x.message); } };
 function rendreDevs() { $("nbDev").textContent = P.devices.length || "";
   $("devs").replaceChildren(...P.devices.map((d, i) => { const T = TYPES[d.type], aMem = T.cmds.some(c => envoyable(c) && c.ps.some(p => p.t === "m")); return el("div", { cls: "dev" }, el("div", { cls: "l1" }, el("span", { cls: "puce", style: "background:" + T.coul }),
-    el("input", { cls: "mono", value: d.host, "aria-label": "Nom de l'appareil", onchange: e => { const h = nettoyer(e.target.value); if (!h || (h !== d.host && dev(h))) { toast("Nom vide ou déjà utilisé"); e.target.value = d.host; return; } memo(); toutes().forEach(y => { if (y.x.d === d.host) y.x.d = h; }); d.host = h; tout(); sauver(); } }),
+    el("input", { cls: "mono", value: d.host, "aria-label": "Nom de l'appareil", onchange: e => { const h = nettoyer(e.target.value); if (!h || (h !== d.host && dev(h))) { toast("Nom vide ou déjà utilisé"); e.target.value = d.host; return; } memo(); P.memoires.forEach(y => { if (y.d === d.host) y.d = h; }); d.host = h; tout(); sauver(); } }),
     el("select", { "aria-label": "Type de " + d.host, onchange: e => { memo(); d.type = e.target.value; tout(); sauver(); } }, optionsType(d.type)),
     el("button", { cls: "ic", "aria-label": "Retirer " + d.host, title: "Retirer", onclick: () => { memo(); P.devices.splice(i, 1); tout(); sauver(); } }, "×")),
     el("div", { cls: "l2" }, el("label", { htmlFor: "po" + i }, "Port d'entrée OSC"), el("input", { id: "po" + i, value: d.port, inputMode: "numeric", maxLength: 5, placeholder: T.port || (T.logiciel || T.libre ? "à relever dans l'appareil" : "8888"), oninput: e => { memo("po" + i); d.port = e.target.value.replace(/\D/g, ""); sauver(); } }),
