@@ -48,6 +48,8 @@ g('BTK', 'BOITAMP3', 'BOITAMP3', "",
 g('BTK', 'PIXLED', 'Mémoires PixLed', "Rappeler les mémoires d'un PixLed et régler la luminosité.",
   ('QLmemoryrecall', "QLmemory_1 à 5 : encodeur 1 gauche, droite, appui, bouton central, appui 2. Encodeur 2 : luminosité par pas de 15."),
   ('QLmemoryrecall-BTK', "Même disposition, luminosité par pas de 30."))
+g('BTK', 'SNIFFER', 'Séquences du Sniffer', "Lancer les séquences enregistrées dans le Sniffer. Donnez-leur les noms indiqués, ou changez-les dans l'éditeur.",
+  ('memory-recall-BTK', "Séquences memory-1 à 7 : encodeur 1 gauche, droite, appui, bouton central, encodeur 2 appui, gauche, droite. Chaque cran d'un encodeur relance la séquence : tournez d'un seul cran."))
 g('BTK', 'STEPPER', 'Deux moteurs', "Piloter à la main les deux moteurs d'un STEPPER.",
   ('Delta2moteur', "Encodeurs : moteurs 1 et 2, un pas en moins ou en plus. Appuis : retour à la position 0. Bouton central : la position actuelle devient le 0 des deux moteurs. Le pas se règle avec /setDelta."))
 # --- FS8
