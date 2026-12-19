@@ -3,20 +3,19 @@
   <nav class="onglets" aria-label="Pages"><a href="#memoires" id="nMem">Mémoires</a><a href="#exemples" id="nExe">Exemples</a><a href="#setup" id="nSet">Setup</a><a href="#notice" id="nNot">Notice</a><a href="#admin" id="nAdm" hidden>Admin</a><a href="#connexion" id="nCpt">Se connecter</a></nav>
   <input id="nomProjet" class="nom" aria-label="Nom du projet" placeholder="Nom du projet">
   <div class="row outils">
-    <button class="btn g" id="bNouveau">Nouveau</button>
-    <button class="btn g ouvrir">Ouvrir un fichier</button>
-    <button class="btn g" id="bFichier">Enregistrer un fichier</button>
-    <button class="btn g" id="bLigne">En ligne</button>
+    <button class="btn g" id="bNouveau">Nouveau projet</button>
+    <button class="btn g" id="bOuvrir">Ouvrir</button>
+    <button class="btn g" id="bEnreg">Enregistrer</button>
     <button class="btn g" id="bUndo" title="Ctrl+Z">Annuler</button>
   </div>
-  <input type="file" id="fOuvrir" multiple hidden>
+  <input type="file" id="fOuvrir" accept=".json,application/json" hidden><input type="file" id="fMem" multiple hidden>
 </header>
 <main id="pAcc" class="accueil" hidden>
   <section class="card">
     <h2>Préparer les mémoires de la BOITACLIK et de la FS8</h2>
     <p>Choisissez ce que fait chaque encodeur et chaque bouton, avec les messages déjà proposés pour les appareils hardwareOSC, D::Light, QLab, Millumin et Eos. Téléchargez la mémoire, puis envoyez-la dans la machine.</p>
     <div class="row" id="aEntrer"></div>
-    <dl><dt>Accès direct</dt><dd>Sans inscription. Votre projet reste dans ce navigateur et s'enregistre en fichier.</dd>
+    <dl><dt>Accès direct</dt><dd>Sans inscription. Votre projet reste dans ce navigateur et s'enregistre sur votre ordinateur.</dd>
     <dt>Avec un compte</dt><dd>En plus, vos projets sont enregistrés en ligne et vous les retrouvez sur tous vos ordinateurs.</dd></dl>
     <p class="note"><a href="#exemples">Voir les mémoires d'exemple</a> · <a href="#notice">Lire la notice</a></p>
   </section>
@@ -27,8 +26,8 @@
 <main id="pMem">
   <div class="col">
     <section class="card">
-      <div class="row barre"><div class="onglets" id="onglets" role="tablist"></div><button class="btn g p" data-neuf="BTK">+ BOITACLIK</button><button class="btn g p" data-neuf="FS8">+ FS8</button></div>
-      <div id="vide" class="vide"><p>Créez une mémoire, ou partez d'une mémoire existante.</p><div class="row"><button class="btn" data-neuf="BTK">Mémoire BOITACLIK</button><button class="btn" data-neuf="FS8">Mémoire FS8</button><button class="btn g ouvrir">Ouvrir un fichier mémoire</button><a class="btn g" href="#exemples">Voir les exemples</a></div></div>
+      <div class="row barre"><div class="onglets" id="onglets" role="tablist"></div><button class="btn g p" data-neuf="BTK">+ BOITACLIK</button><button class="btn g p" data-neuf="FS8">+ FS8</button><button class="btn g p importer" title="Ouvre un fichier mémoire téléchargé depuis une BOITACLIK ou une FS8, et l'ajoute au projet">Importer une mémoire</button></div>
+      <div id="vide" class="vide"><p>Créez une mémoire, ou partez d'une mémoire existante.</p><div class="row"><button class="btn" data-neuf="BTK">Mémoire BOITACLIK</button><button class="btn" data-neuf="FS8">Mémoire FS8</button><button class="btn g importer">Importer une mémoire</button><a class="btn g" href="#exemples">Voir les exemples</a></div></div>
       <div id="edit">
         <div class="row tete"><label class="row">Nom <input id="memNom" class="mono"></label><label class="row">Appareil <span class="puce" id="memDevP"></span><select id="memDev" class="mono"></select></label><input id="memDesc" aria-label="Description" placeholder="À quoi sert cette mémoire">
           <button class="btn g p" id="memDup">Dupliquer</button><button class="btn d p" id="memSup">Supprimer</button></div>

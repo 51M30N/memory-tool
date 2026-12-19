@@ -83,6 +83,7 @@ table.adm{table-layout:auto;min-width:860px}.adm td{padding:8px 6px;font-size:14
 .rep{display:inline-block;font:600 11px/1 var(--fd);padding:3px 5px;margin-right:8px;border:1px solid var(--accent);color:var(--accent);border-radius:2px;vertical-align:1px}.rep.FS8{background:#3a3930;border-color:#3a3930;color:var(--ink)}
 /* lisibilité : la police à chasse fixe est plus large */
 .card h2,header h1{letter-spacing:-.02em}header h1{font-size:20px}::placeholder{color:#8f8b7c;opacity:1}a{text-underline-offset:3px;color:var(--accent)}a.btn,.onglets a,h1 a{color:inherit}.accueil h2{font-size:23px}
+.ou{border-top:1px solid var(--line);margin-top:16px}.ou h3{margin:12px 0 4px!important}.ou .note{margin:0 0 9px}
 /* --- éditeur de mémoires --- */
 main.seul{grid-template-columns:minmax(0,1fr)}.barre{margin-bottom:12px}.barre .onglets{margin:0}.onglets button small{color:var(--muted);margin-left:7px;font-size:11.5px}.onglets button[aria-pressed=true]{background:transparent;color:var(--accent);border-color:var(--line);box-shadow:inset 0 -2px var(--accent)}
 .vide .row{justify-content:center}.tete #memDesc{flex:1 1 200px}.actions{margin:10px 0 0}.setup optgroup{font-style:normal}
@@ -103,20 +104,19 @@ dialog textarea{font-family:var(--fb)}
   <nav class="onglets" aria-label="Pages"><a href="#memoires" id="nMem">Mémoires</a><a href="#exemples" id="nExe">Exemples</a><a href="#setup" id="nSet">Setup</a><a href="#notice" id="nNot">Notice</a><a href="#admin" id="nAdm" hidden>Admin</a><a href="#connexion" id="nCpt">Se connecter</a></nav>
   <input id="nomProjet" class="nom" aria-label="Nom du projet" placeholder="Nom du projet">
   <div class="row outils">
-    <button class="btn g" id="bNouveau">Nouveau</button>
-    <button class="btn g ouvrir">Ouvrir un fichier</button>
-    <button class="btn g" id="bFichier">Enregistrer un fichier</button>
-    <button class="btn g" id="bLigne">En ligne</button>
+    <button class="btn g" id="bNouveau">Nouveau projet</button>
+    <button class="btn g" id="bOuvrir">Ouvrir</button>
+    <button class="btn g" id="bEnreg">Enregistrer</button>
     <button class="btn g" id="bUndo" title="Ctrl+Z">Annuler</button>
   </div>
-  <input type="file" id="fOuvrir" multiple hidden>
+  <input type="file" id="fOuvrir" accept=".json,application/json" hidden><input type="file" id="fMem" multiple hidden>
 </header>
 <main id="pAcc" class="accueil" hidden>
   <section class="card">
     <h2>Préparer les mémoires de la BOITACLIK et de la FS8</h2>
     <p>Choisissez ce que fait chaque encodeur et chaque bouton, avec les messages déjà proposés pour les appareils hardwareOSC, D::Light, QLab, Millumin et Eos. Téléchargez la mémoire, puis envoyez-la dans la machine.</p>
     <div class="row" id="aEntrer"></div>
-    <dl><dt>Accès direct</dt><dd>Sans inscription. Votre projet reste dans ce navigateur et s'enregistre en fichier.</dd>
+    <dl><dt>Accès direct</dt><dd>Sans inscription. Votre projet reste dans ce navigateur et s'enregistre sur votre ordinateur.</dd>
     <dt>Avec un compte</dt><dd>En plus, vos projets sont enregistrés en ligne et vous les retrouvez sur tous vos ordinateurs.</dd></dl>
     <p class="note"><a href="#exemples">Voir les mémoires d'exemple</a> · <a href="#notice">Lire la notice</a></p>
   </section>
@@ -127,8 +127,8 @@ dialog textarea{font-family:var(--fb)}
 <main id="pMem">
   <div class="col">
     <section class="card">
-      <div class="row barre"><div class="onglets" id="onglets" role="tablist"></div><button class="btn g p" data-neuf="BTK">+ BOITACLIK</button><button class="btn g p" data-neuf="FS8">+ FS8</button></div>
-      <div id="vide" class="vide"><p>Créez une mémoire, ou partez d'une mémoire existante.</p><div class="row"><button class="btn" data-neuf="BTK">Mémoire BOITACLIK</button><button class="btn" data-neuf="FS8">Mémoire FS8</button><button class="btn g ouvrir">Ouvrir un fichier mémoire</button><a class="btn g" href="#exemples">Voir les exemples</a></div></div>
+      <div class="row barre"><div class="onglets" id="onglets" role="tablist"></div><button class="btn g p" data-neuf="BTK">+ BOITACLIK</button><button class="btn g p" data-neuf="FS8">+ FS8</button><button class="btn g p importer" title="Ouvre un fichier mémoire téléchargé depuis une BOITACLIK ou une FS8, et l'ajoute au projet">Importer une mémoire</button></div>
+      <div id="vide" class="vide"><p>Créez une mémoire, ou partez d'une mémoire existante.</p><div class="row"><button class="btn" data-neuf="BTK">Mémoire BOITACLIK</button><button class="btn" data-neuf="FS8">Mémoire FS8</button><button class="btn g importer">Importer une mémoire</button><a class="btn g" href="#exemples">Voir les exemples</a></div></div>
       <div id="edit">
         <div class="row tete"><label class="row">Nom <input id="memNom" class="mono"></label><label class="row">Appareil <span class="puce" id="memDevP"></span><select id="memDev" class="mono"></select></label><input id="memDesc" aria-label="Description" placeholder="À quoi sert cette mémoire">
           <button class="btn g p" id="memDup">Dupliquer</button><button class="btn d p" id="memSup">Supprimer</button></div>
@@ -211,14 +211,15 @@ dialog textarea{font-family:var(--fb)}
     <h3>Nom d'une mémoire</h3>
     <p>BOITACLIK&nbsp;: 23 caractères au plus, lettres sans accent, chiffres, <code>-</code> et <code>_</code>. FS8&nbsp;: 32 caractères, avec le point en plus. Le nom du fichier est le nom de la mémoire&nbsp;: si votre navigateur ajoute «&nbsp;(1)&nbsp;» au fichier, renommez-le avant de l'envoyer.</p>
 
-    <h3>Ouvrir une mémoire de la machine</h3>
-    <p>Sur la page Memory de la machine, téléchargez la mémoire, puis ouvrez le fichier ici. Les appareils sont devinés d'après les messages&nbsp;: vérifiez-les dans Setup.</p>
+    <h3>Importer une mémoire de la machine</h3>
+    <p>Sur la page Memory de la machine, téléchargez la mémoire, puis ouvrez-la ici avec «&nbsp;Importer une mémoire&nbsp;». Elle s'ajoute au projet ouvert. Les appareils sont devinés d'après les messages&nbsp;: vérifiez-les dans Setup.</p>
 
-    <h3>Enregistrer</h3>
+    <h3>Ouvrir et enregistrer un projet</h3>
+    <p>Un projet contient toutes vos mémoires, avec leurs descriptions, leurs repères et vos appareils. «&nbsp;Ouvrir&nbsp;» et «&nbsp;Enregistrer&nbsp;» proposent chacun deux endroits&nbsp;:</p>
     <table><tbody>
-      <tr><th>Automatique</th><td>Le projet reste dans ce navigateur. N'ouvrez qu'un onglet à la fois.</td></tr>
-      <tr><th>Enregistrer un fichier</th><td>Un <code>.json</code> avec tout le projet&nbsp;: mémoires, descriptions, appareils, repères, filtres.</td></tr>
-      <tr><th>En ligne</th><td>Avec un compte&nbsp;: même contenu, accessible depuis tous vos ordinateurs.</td></tr>
+      <tr><th>Automatique</th><td>En plus, le projet ouvert reste dans ce navigateur. N'ouvrez qu'un onglet à la fois.</td></tr>
+      <tr><th>En ligne</th><td>Avec un compte, accessible depuis tous vos ordinateurs.</td></tr>
+      <tr><th>Sur mon ordinateur</th><td>Un fichier <code>.json</code>, à garder ou à envoyer à quelqu'un.</td></tr>
       <tr><th>Télécharger la mémoire</th><td>Le fichier pour la machine. Il ne contient ni description, ni repère, ni nom d'appareil.</td></tr>
     </tbody></table>
 
@@ -509,7 +510,7 @@ let dbp; function db() { return dbp ||= new Promise((ok, ko) => { const r = inde
   r.onupgradeneeded = () => { r.result.createObjectStore("kv"); }; r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
 async function dbOp(st, mode, f) { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction(st, mode), r = f(t.objectStore(st)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ko(t.error); }); }
 let ts, alerteSauve = false; function sauver() { clearTimeout(ts); ts = setTimeout(ecrire, 150); }
-function ecrire() { clearTimeout(ts); return dbOp("kv", "readwrite", o => o.put({ P: JSON.parse(JSON.stringify(P)), S, ligneEnLigne }, "projet")).catch(() => { if (!alerteSauve) { alerteSauve = true; toast("Sauvegarde automatique impossible dans ce navigateur : enregistrez un fichier."); } }); }
+function ecrire() { clearTimeout(ts); return dbOp("kv", "readwrite", o => o.put({ P: JSON.parse(JSON.stringify(P)), S, ligneEnLigne }, "projet")).catch(() => { if (!alerteSauve) { alerteSauve = true; toast("Sauvegarde automatique impossible dans ce navigateur : enregistrez votre projet."); } }); }
 addEventListener("pagehide", ecrire);
 const hist = []; function memo(cle) { const t = Date.now(), h = hist[hist.length - 1];
   if (cle && h && h.cle === cle && t - h.t < 1500) { h.t = t; return; }
@@ -752,8 +753,8 @@ function dialogue(titre, corps, ok, f) { const d = $("dlg"), b = ok && el("butto
 function remplacer(f, quoi) { if (!P.devices.length && !P.memoires.length) return f(); dialogue(quoi, [el("p", {}, "Le projet affiché sera remplacé. Enregistrez-le d'abord si vous voulez le garder.")], "Continuer", f); }
 function poserProjet(p) { P = p; S = 0; sel = -1; hist.length = 0; $("bUndo").disabled = true; tout(); ecrire(); }
 $("bNouveau").onclick = () => remplacer(() => { ligneEnLigne = null; bandeau(); poserProjet(projetVide()); }, "Nouveau projet");
-$("bFichier").onclick = () => telecharger(new Blob([JSON.stringify(P, null, 1)], { type: "application/json" }), nomFichier(P.nom || "projet-memoires") + ".json");
-for (const b of document.querySelectorAll(".ouvrir")) b.onclick = () => $("fOuvrir").click(); $("fOuvrir").onchange = e => { ouvrir([...e.target.files]); e.target.value = ""; };
+for (const b of document.querySelectorAll(".importer")) b.onclick = () => $("fMem").click(); $("fMem").onchange = e => { ouvrir([...e.target.files]); e.target.value = ""; };
+$("fOuvrir").onchange = e => { ouvrir([...e.target.files]); e.target.value = ""; };
 async function ouvrir(fs) { const nv = []; let projet = null; for (const f of fs) { const t = await f.text(); if (/\.json$/i.test(f.name)) { try { projet = [f.name, normaliser(JSON.parse(t))]; } catch (e) { toast(e instanceof SyntaxError ? "Fichier projet illisible" : e.message); } continue; }
     try { nv.push(lireMem(t, f.name.replace(/\.(txt|bin)$/i, "").replace(/ ?\(\d+\)$/, "").trim())); } catch (e) { toast(e.message); } }
   if (projet) return remplacer(() => { ligneEnLigne = null; bandeau(); poserProjet(projet[1]); location.hash = "#memoires"; }, "Ouvrir " + projet[0]);
@@ -774,7 +775,7 @@ async function api(action, d = {}) {
   let r; try { r = await (await fetch(API_URL, { method: "POST", body: JSON.stringify({ action, outil: OUTIL, jeton: session ? session.jeton : "", ...d }) })).json(); } catch { throw new Error("Service en ligne injoignable. Vérifiez la connexion."); }
   if (r.ok) return r;
   if (r.session && session) { finSession(); location.hash = "#connexion"; r.erreur = "Votre connexion a expiré : reconnectez-vous."; }
-  const e = new Error(r.installation || r.erreur === "Action inconnue" ? "Les comptes sont en cours d'installation. En attendant, « Enregistrer un fichier » garde votre projet." : r.erreur || "Erreur du service en ligne"); throw Object.assign(e, { conflit: r.conflit, attente: r.attente });
+  const e = new Error(r.installation || r.erreur === "Action inconnue" ? "Les comptes sont en cours d'installation. En attendant, enregistrez votre projet sur votre ordinateur." : r.erreur || "Erreur du service en ligne"); throw Object.assign(e, { conflit: r.conflit, attente: r.attente });
 }
 /* bouton qui attend la fin de l'action et affiche l'erreur éventuelle */
 const actif = (cls, texte, f, o = {}) => el("button", { cls, ...o, onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await f(); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, texte);
@@ -802,9 +803,9 @@ const vues = {
   confirmer: () => formulaire("Activer mon compte", "Entrez le mot de passe choisi à l'inscription.", [mdpActuel(), coche("rester", "Rester connecté sur cet ordinateur")], "Activer", async v => { poserSession(await api("confirmer", { lien: lienRecu, mdp: v.ancien, rester: v.rester }), v.rester); toast("Compte activé. Bienvenue !"); entrer(); }, lienP("#connexion", "Se connecter")),
   motdepasse: () => formulaire("Nouveau mot de passe", null, [mdpNeuf("Nouveau mot de passe")], "Enregistrer", async v => { const r = await api("nouveauMdp", { lien: lienRecu, mdp: v.mdp }); toast("Mot de passe changé pour " + r.login + ". Connectez-vous."); location.hash = "#connexion"; }, lienP("#oubli", "Demander un autre lien")),
   compte: () => el("div", { cls: "col" },
-    el("section", { cls: "card etroit" }, el("h2", {}, session.compte.login), el("p", {}, session.compte.mail + (admin() ? " · administrateur" : "")), el("div", { cls: "row" }, el("button", { cls: "btn", onclick: () => ecranLigne() }, "Mes projets en ligne"), el("button", { cls: "btn g", onclick: deconnecter }, "Se déconnecter"))),
+    el("section", { cls: "card etroit" }, el("h2", {}, session.compte.login), el("p", {}, session.compte.mail + (admin() ? " · administrateur" : "")), el("div", { cls: "row" }, el("button", { cls: "btn", onclick: () => ecranOuvrir() }, "Mes projets en ligne"), el("button", { cls: "btn g", onclick: deconnecter }, "Se déconnecter"))),
     formulaire("Changer de mot de passe", "Les autres ordinateurs connectés seront déconnectés.", [mdpActuel("Mot de passe actuel"), mdpNeuf("Nouveau mot de passe")], "Changer", async v => { poserSession(await api("changerMdp", { ...v, rester: session.rester }), session.rester); toast("Mot de passe changé"); page(); }),
-    el("section", { cls: "card etroit" }, el("h2", {}, "Supprimer mon compte"), el("p", { cls: "note", style: "margin:0 0 10px" }, "Supprime votre compte et vos projets en ligne de tous les outils hardwareOSC."), el("button", { cls: "btn d", onclick: () => { const c = mdpActuel(), inf = el("div", { cls: "msg err" }); dialogue("Supprimer mon compte", [el("p", {}, "Tous vos projets en ligne seront supprimés. Enregistrez en fichier ceux que vous voulez garder."), c.n, inf], "Supprimer définitivement", async () => { try { await api("supprimerCompte", { ancien: c.i.value }); finSession(); ligneEnLigne = null; sauver(); toast("Compte supprimé"); location.hash = "#accueil"; } catch (x) { inf.textContent = x.message; return false; } }); } }, "Supprimer mon compte"))),
+    el("section", { cls: "card etroit" }, el("h2", {}, "Supprimer mon compte"), el("p", { cls: "note", style: "margin:0 0 10px" }, "Supprime votre compte et vos projets en ligne de tous les outils hardwareOSC."), el("button", { cls: "btn d", onclick: () => { const c = mdpActuel(), inf = el("div", { cls: "msg err" }); dialogue("Supprimer mon compte", [el("p", {}, "Tous vos projets en ligne seront supprimés. Enregistrez sur votre ordinateur ceux que vous voulez garder."), c.n, inf], "Supprimer définitivement", async () => { try { await api("supprimerCompte", { ancien: c.i.value }); finSession(); ligneEnLigne = null; sauver(); toast("Compte supprimé"); location.hash = "#accueil"; } catch (x) { inf.textContent = x.message; return false; } }); } }, "Supprimer mon compte"))),
 };
 function deconnecter() { const c = coche("eff", "Effacer aussi le projet ouvert sur cet ordinateur (conseillé sur un ordinateur partagé)"); dialogue("Se déconnecter", [c.n], "Se déconnecter", () => { finSession(); ligneEnLigne = null; if (c.i.checked) { poserProjet(projetVide()); } sauver(); location.hash = "#accueil"; }); }
 
@@ -820,40 +821,49 @@ async function prendreProjet(r, lien) { ligneEnLigne = lien; poserProjet(normali
 function ligneProjet(nom, info, ouvrirP, ...plus) { const charger = async f => { toast("Ouverture…"); const r = await ouvrirP(); $("toast").hidden = true; return f(r); };
   return el("div", { cls: "projet" }, el("span", {}, nom, info && el("span", { cls: "aide" }, " " + info)), el("span", { cls: "row" }, ...plus, actif("btn g p", "Appareils seuls", () => charger(r => { $("dlg").close(); ajouterDevs(r.projet); }), { title: "Ajoute ses appareils au projet ouvert" }), el("button", { cls: "btn p", onclick: () => remplacer(async () => { try { await charger(r => prendreProjet(r, r.lien || null)); } catch (x) { toast(x.message); } }, "Ouvrir « " + nom + " »") }, "Ouvrir"))); }
 const lignesExemples = xs => xs.map(p => ligneProjet(p.nom, p.desc || "", () => api("ouvrirExemple", { id: p.id })));
-async function ecranLigne(pour) {
-  if (!API_URL) return dialogue("En ligne", [el("p", {}, "Le stockage en ligne n'est pas activé sur cette page.")]);
-  if (!session) { apresConnexion = () => ecranLigne(); location.hash = "#connexion"; return; }
-  toast("Connexion…"); let r, ex; try { [r, ex] = await Promise.all([api("liste", { pour: pour || "" }), pour ? { exemples: [] } : api("exemples").catch(() => ({ exemples: [] }))]); } catch (e) { return toast(e.message); } $("toast").hidden = true;
+/* Ouvrir et Enregistrer : même choix, en ligne ou sur l'ordinateur */
+const ouEst = (titre, ...c) => el("section", { cls: "ou" }, el("h3", {}, titre), ...c);
+const demanderCompte = (texte, suite) => [el("p", { cls: "note" }, texte), el("div", { cls: "row" }, el("button", { cls: "btn", onclick: () => { $("dlg").close(); apresConnexion = suite; location.hash = "#connexion"; } }, "Se connecter"), el("button", { cls: "btn g", onclick: () => { $("dlg").close(); apresConnexion = suite; location.hash = "#inscription"; } }, "Créer un compte"))];
+function enregistrerIci() { telecharger(new Blob([JSON.stringify(P, null, 1)], { type: "application/json" }), nomFichier(P.nom.trim() || "projet-memoires") + ".json"); $("dlg").close(); toast("Projet enregistré sur votre ordinateur, dans les téléchargements"); }
+function ecranEnregistrer() {
+  const nom = el("input", { value: P.nom, placeholder: "Nom du projet", "aria-label": "Nom du projet", style: "width:100%", oninput: e => { P.nom = e.target.value; $("nomProjet").value = P.nom; sauver(); } });
+  dialogue("Enregistrer le projet", [nom,
+    ouEst("En ligne", chezAutre() && el("p", { cls: "msg warn" }, "Ce projet appartient à " + ligneEnLigne.login + " : il sera enregistré chez " + ligneEnLigne.login + "."),
+      ...(session ? [el("p", { cls: "note" }, "Dans votre compte, à retrouver sur tous vos ordinateurs."), actif("btn", "Enregistrer en ligne", () => envoyerProjet(false))] : demanderCompte("Avec un compte, à retrouver sur tous vos ordinateurs.", ecranEnregistrer))),
+    ouEst("Sur mon ordinateur", el("p", { cls: "note" }, "Un fichier .json à garder ou à envoyer à quelqu'un."), el("button", { cls: session ? "btn g" : "btn", onclick: enregistrerIci }, "Enregistrer sur mon ordinateur")),
+    admin() && ouEst("Pour tous", el("p", { cls: "note" }, "Dans la page Exemples, visible par tout le monde. Réservé aux administrateurs."), actif("btn g", "Publier le projet", publierExemple))].filter(Boolean));
+  if (!P.nom) nom.focus();
+}
+async function ecranOuvrir(pour) {
+  const z = el("div", {}, el("p", { cls: "note" }, "Chargement…")), ici = ouEst("Sur mon ordinateur", el("p", { cls: "note" }, "Un projet enregistré en fichier .json."), el("button", { cls: "btn g", onclick: () => { $("dlg").close(); $("fOuvrir").click(); } }, "Choisir un fichier"));
+  if (!session) return dialogue("Ouvrir un projet", [ouEst("En ligne", ...demanderCompte("Connectez-vous pour retrouver vos projets.", ecranOuvrir)), ici]);
+  dialogue(pour ? "Projets" : "Ouvrir un projet", [ouEst("En ligne", z), !pour && ici].filter(Boolean));
+  let r; try { r = await api("liste", { pour: pour || "" }); } catch (e) { if (!session) return $("dlg").close(), toast(e.message); z.replaceChildren(el("p", { cls: "msg err" }, e.message)); return; }
   session.compte = r.compte; memoire.ecrire("compte-hwosc", JSON.stringify(session), session.rester); menuCompte();
   const autre = pour ? r.chez : null, chez = r.chez.id, lien = (p, x) => ({ ...x, lien: { chez, pour: autre ? chez : "", login: autre ? autre.login : "", nom: p.nom, version: x.version } });
-  const nom = el("input", { value: P.nom, placeholder: "Nom du projet", "aria-label": "Nom du projet", style: "flex:1 1 180px", oninput: e => { P.nom = e.target.value; $("nomProjet").value = P.nom; sauver(); } });
+  if (autre) $("dlg").querySelector("h2").textContent = "Projets de " + autre.login;
   const liste = r.projets.map(p => ligneProjet(p.nom, dateC(p.version) + (p.admin ? " · modifié par l'administrateur le " + dateC(p.admin) : ""), async () => lien(p, await api("ouvrir", { id: p.id, pour: autre ? chez : "" })),
-    el("button", { cls: "ic", "aria-label": "Supprimer " + p.nom, title: "Supprimer", onclick: () => dialogue("Supprimer « " + p.nom + " » ?", [el("p", {}, "Le projet en ligne sera supprimé. Celui ouvert dans ce navigateur ne change pas.")], "Supprimer", async () => { try { await api("supprimer", { id: p.id, pour: autre ? chez : "" }); toast("Projet supprimé"); setTimeout(() => ecranLigne(pour)); } catch (x) { toast(x.message); } }) }, "×"),
+    el("button", { cls: "ic", "aria-label": "Supprimer " + p.nom, title: "Supprimer", onclick: () => dialogue("Supprimer « " + p.nom + " » ?", [el("p", {}, "Le projet en ligne sera supprimé. Celui ouvert dans ce navigateur ne change pas.")], "Supprimer", async () => { try { await api("supprimer", { id: p.id, pour: autre ? chez : "" }); toast("Projet supprimé"); setTimeout(() => ecranOuvrir(pour)); } catch (x) { toast(x.message); } }) }, "×"),
     p.avant && el("button", { cls: "btn g p", title: "Ouvre la version d'avant la modification de l'administrateur", onclick: () => remplacer(async () => { try { await prendreProjet(await api("ouvrir", { avant: p.avant, pour: autre ? chez : "" }), { chez, pour: autre ? chez : "", login: autre ? autre.login : "", nom: p.nom, version: p.version }); } catch (x) { toast(x.message); } }, "Ouvrir la version d'avant de « " + p.nom + " »") }, "Version d'avant")));
-  dialogue(autre ? "Projets de " + autre.login : "En ligne", [
-    !autre && el("div", {}, chezAutre() ? el("p", { cls: "msg warn" }, "Le projet ouvert appartient à " + ligneEnLigne.login + " : il sera enregistré chez " + ligneEnLigne.login + ".") : null,
-      el("div", { cls: "row" }, nom, actif("btn", "Enregistrer en ligne", () => envoyerProjet(false)))),
-    !autre && el("h3", {}, "Mes projets"), ...(liste.length ? liste : [el("p", { cls: "note" }, "Aucun projet en ligne.")]),
-    ...(ex.exemples.length ? [el("h3", {}, "Exemples"), ...lignesExemples(ex.exemples)] : []),
-    !autre && admin() && el("div", { style: "margin-top:14px" }, actif("btn g p", "Publier le projet ouvert comme exemple", publierExemple))].filter(Boolean));
+  z.replaceChildren(...(liste.length ? liste : [el("p", { cls: "note" }, "Aucun projet en ligne pour l'instant.")]));
 }
 async function publierExemple() { const nom = P.nom.trim(); if (!nom) throw new Error("Donnez un nom au projet"); if (!P.memoires.length) throw new Error("Le projet est vide");
    const d = el("textarea", { value: P.desc, rows: 4, maxLength: 600, "aria-label": "Description" }); setTimeout(() => dialogue("Publier « " + nom + " » comme exemple", [el("p", {}, "Tout le monde pourra l'ouvrir. Décrivez à quoi il sert."), d], "Publier", async () => { if (!d.value.trim()) { toast("Ajoutez une description"); return false; } P.desc = d.value.trim(); sauver(); try { return await posterExemple(false); } catch (x) { toast(x.message); return false; } })); }
 async function posterExemple(force) { const nom = P.nom.trim(); try { await api("publierExemple", { nom, projet: P, desc: P.desc, force }); } catch (e) { if (!e.conflit) throw e; setTimeout(() => dialogue("Remplacer l'exemple « " + nom + " » ?", [], "Remplacer", async () => { try { await posterExemple(true); } catch (x) { toast(x.message); } })); return; } $("dlg").close(); chargerExLigne.fait = false; toast("Exemple publié : visible par tous"); }
-$("bLigne").onclick = () => ecranLigne();
+$("bOuvrir").onclick = () => ecranOuvrir(); $("bEnreg").onclick = ecranEnregistrer;
 
 /* --- Accueil et administration --- */
-async function rendreAccueil() { $("aEntrer").replaceChildren(...(session ? [el("a", { cls: "btn", href: "#memoires" }, "Continuer"), el("button", { cls: "btn g", onclick: () => ecranLigne() }, "Mes projets en ligne")] : [el("a", { cls: "btn", href: "#memoires", onclick: () => memoire.ecrire("acces", "direct", true) }, "Accès direct"), el("a", { cls: "btn g", href: "#connexion" }, "Se connecter"), el("a", { cls: "btn g", href: "#inscription" }, "Créer un compte")]));
+async function rendreAccueil() { $("aEntrer").replaceChildren(...(session ? [el("a", { cls: "btn", href: "#memoires" }, "Continuer"), el("button", { cls: "btn g", onclick: () => ecranOuvrir() }, "Mes projets en ligne")] : [el("a", { cls: "btn", href: "#memoires", onclick: () => memoire.ecrire("acces", "direct", true) }, "Accès direct"), el("a", { cls: "btn g", href: "#connexion" }, "Se connecter"), el("a", { cls: "btn g", href: "#inscription" }, "Créer un compte")]));
 }
 async function rendreAdmin() { const z = $("pAdm"); if (!admin()) { location.hash = session ? "#memoires" : "#connexion"; return; } z.replaceChildren(el("section", { cls: "card" }, el("p", {}, "Chargement…"))); let cs, ex; try { [{ comptes: cs }, { exemples: ex }] = await Promise.all([api("comptes"), api("exemples")]); } catch (e) { return z.replaceChildren(message("Administration", e.message)); }
   const gerer = (c, op, t, o) => actif(o && o.d ? "btn d p" : "btn g p", t, async () => { const f = async () => { await api("gererCompte", { id: c.id, op }); toast("C'est fait"); rendreAdmin(); }; if (!o) return f(); dialogue(t + " : " + c.login, [el("p", {}, o.q)], t, async () => { try { await f(); } catch (x) { toast(x.message); } }); });
   const corps = el("tbody"), rendre = q => corps.replaceChildren(...cs.filter(c => (c.login + " " + c.mail).includes(q)).map(c => el("tr", {}, el("td", {}, el("b", {}, c.login), el("div", { cls: "aide" }, c.mail)), el("td", {}, c.role), el("td", {}, c.etat), el("td", {}, dateC(c.cree)), el("td", {}, dateC(c.vu)), el("td", {}, el("div", { cls: "row" },
-    c.etat !== "attente" && el("button", { cls: "btn p", onclick: () => ecranLigne(c.id) }, "Projets"),
+    c.etat !== "attente" && el("button", { cls: "btn p", onclick: () => ecranOuvrir(c.id) }, "Projets"),
     ...(c.id === session.compte.id ? [el("span", { cls: "aide" }, "vous")] : [c.etat === "attente" && gerer(c, "activer", "Activer"), c.etat === "actif" && gerer(c, "bloquer", "Bloquer", { q: "Il ne pourra plus se connecter. Ses projets sont conservés." }), c.etat === "bloqué" && gerer(c, "debloquer", "Débloquer"),
       c.etat === "actif" && c.role === "user" && gerer(c, "admin", "Nommer admin", { q: "Il pourra gérer les comptes et ouvrir tous les projets." }), c.role === "admin" && gerer(c, "user", "Retirer admin"), gerer(c, "supprimer", "Supprimer", { d: 1, q: "Son compte et ses projets en ligne seront supprimés. Le dossier reste 30 jours dans la corbeille du Drive." })]))))));
   rendre("");
   z.replaceChildren(el("section", { cls: "card" }, el("h2", {}, "Comptes", el("small", {}, cs.length + " compte" + (cs.length > 1 ? "s" : ""))), el("input", { placeholder: "Chercher un login ou un mail", "aria-label": "Chercher", style: "width:min(320px,100%)", oninput: e => rendre(e.target.value.trim().toLowerCase()) }), el("div", { cls: "tb" }, el("table", { cls: "adm" }, el("thead", {}, el("tr", {}, ...["Compte", "Rôle", "État", "Créé", "Dernière connexion", ""].map(t => el("th", {}, t)))), corps))),
-    el("section", { cls: "card" }, el("h2", {}, "Exemples pour tous"), ...(ex.length ? ex.map(p => el("div", { cls: "projet" }, p.nom, gererEx(p))) : [el("p", { cls: "note" }, "Aucun exemple. Pour en publier un : ouvrez le projet, puis En ligne > Publier comme exemple.")])));
+    el("section", { cls: "card" }, el("h2", {}, "Exemples pour tous"), ...(ex.length ? ex.map(p => el("div", { cls: "projet" }, p.nom, gererEx(p))) : [el("p", { cls: "note" }, "Aucun exemple. Pour en publier un : ouvrez le projet, puis Enregistrer > Publier le projet.")])));
   function gererEx(p) { return el("button", { cls: "btn d p", onclick: () => dialogue("Supprimer l'exemple « " + p.nom + " » ?", [], "Supprimer", async () => { try { await api("supprimerExemple", { id: p.id }); rendreAdmin(); } catch (x) { toast(x.message); } }) }, "Supprimer"); } }
 
 /* --- Pages --- */

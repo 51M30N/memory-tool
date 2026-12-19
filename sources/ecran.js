@@ -122,8 +122,8 @@ function dialogue(titre, corps, ok, f) { const d = $("dlg"), b = ok && el("butto
 function remplacer(f, quoi) { if (!P.devices.length && !P.memoires.length) return f(); dialogue(quoi, [el("p", {}, "Le projet affiché sera remplacé. Enregistrez-le d'abord si vous voulez le garder.")], "Continuer", f); }
 function poserProjet(p) { P = p; S = 0; sel = -1; hist.length = 0; $("bUndo").disabled = true; tout(); ecrire(); }
 $("bNouveau").onclick = () => remplacer(() => { ligneEnLigne = null; bandeau(); poserProjet(projetVide()); }, "Nouveau projet");
-$("bFichier").onclick = () => telecharger(new Blob([JSON.stringify(P, null, 1)], { type: "application/json" }), nomFichier(P.nom || "projet-memoires") + ".json");
-for (const b of document.querySelectorAll(".ouvrir")) b.onclick = () => $("fOuvrir").click(); $("fOuvrir").onchange = e => { ouvrir([...e.target.files]); e.target.value = ""; };
+for (const b of document.querySelectorAll(".importer")) b.onclick = () => $("fMem").click(); $("fMem").onchange = e => { ouvrir([...e.target.files]); e.target.value = ""; };
+$("fOuvrir").onchange = e => { ouvrir([...e.target.files]); e.target.value = ""; };
 async function ouvrir(fs) { const nv = []; let projet = null; for (const f of fs) { const t = await f.text(); if (/\.json$/i.test(f.name)) { try { projet = [f.name, normaliser(JSON.parse(t))]; } catch (e) { toast(e instanceof SyntaxError ? "Fichier projet illisible" : e.message); } continue; }
     try { nv.push(lireMem(t, f.name.replace(/\.(txt|bin)$/i, "").replace(/ ?\(\d+\)$/, "").trim())); } catch (e) { toast(e.message); } }
   if (projet) return remplacer(() => { ligneEnLigne = null; bandeau(); poserProjet(projet[1]); location.hash = "#memoires"; }, "Ouvrir " + projet[0]);
