@@ -21,7 +21,7 @@ const connu = (t, a) => TYPES[t].cmds.find(c => c.re.test(a));
 const trouver = (m, x) => { const t = type(m.d); return t && connu(t, x.a); };
 /* choisit l'appareil d'une mémoire importée d'après ses messages (une machine n'a qu'une cible IP) ; l'ajoute au projet si besoin */
 function attribuer(m, prefere) {
-  const votes = {}; m.act.forEach((x, i) => { if (ctlDe(m.app, i) && x.m !== 2 && !estLibre(m.app, i, x)) for (const t in TYPES) if (connu(t, x.a)) votes[t] = (votes[t] || 0) + 1; });
+  const votes = {}; m.act.forEach((x, i) => { if (ctlDe(m.app, i) && x.m !== 2 && !estLibre(m, i, x)) for (const t in TYPES) if (connu(t, x.a)) votes[t] = (votes[t] || 0) + 1; });
   const la = t => P.devices.some(d => d.type === t) ? 1 : 0, t = prefere || Object.keys(votes).sort((a, b) => votes[b] - votes[a] || la(b) - la(a))[0]; if (!t) return 0;
   let d = P.devices.find(d => d.type === t); if (d) { m.d = d.host; return 0; }
   d = { host: nomLibre(nomDefaut(t)), type: t, mems: "", port: "" }; P.devices.push(d); m.d = d.host; return 1;
@@ -40,7 +40,7 @@ function controler(m, i) {
   if (rot && x.m > 2) W((x.m === 3 ? "Flash" : "Hold") + " ne marche pas sur la rotation : rien ne sera envoyé");
   if (x.m === 4) { const q = adrKo(x.s); if (q || x.s === "nope") E("Message au relâché : " + (x.s === "nope" ? "à remplir" : q.toLowerCase())); }
   if (x.m === 0 && !x.s) W("Texte vide");
-  const t = type(m.d); if (!t || TYPES[t].libre || estLibre(m.app, i, x)) return r;
+  const t = type(m.d); if (!t || TYPES[t].libre || estLibre(m, i, x)) return r;
   const c = connu(t, x.a); if (!c) { const c2 = TYPES[t].cmds.find(c => c.ren.test(x.a)); W(c2 ? "Majuscules : écrire " + c2.adr.replace("{n}", "n") : "Message inconnu pour " + TYPES[t].nom); return r; }
   if (requis(c) > 1) W("Ce message attend " + requis(c) + " arguments, la machine n'en envoie qu'un");
   if (c.n) { const n = +x.a.match(c.re)[1]; if (n < c.n[0] || n > c.n[1]) W(`Numéro entre ${c.n[0]} et ${c.n[1]}`); }

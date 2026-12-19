@@ -181,6 +181,13 @@ Object.assign(TYPES, {
     ["Roues", "/eos/active/wheel/{n}", "Roue active, par crans", ["crans:i:-100:100:0"], { n: [1, 200] }], ["Roues", "/eos/wheel/{nom}", "Roue d'un paramètre, par crans", ["crans:i:-100:100:0"], { ex: "Red" }],
   ] },
 });
+/* Eos Server App : messages reçus sur le port 8889 (firmware 4b08) */
+TYPES.EOSAPP = { nom: "Eos Server App", coul: "#d9822b", port: 8889, lien: "https://www.hardwareosc.com/eosserverapp", avec: "EOS", cmds: [
+  ["Wheels et faders", "/left/{n}", "Wheel ou fader de l'onglet ouvert, vers le bas", [pas], { n: [1, 10] }], ["Wheels et faders", "/right/{n}", "Wheel ou fader de l'onglet ouvert, vers le haut", [pas], { n: [1, 10] }],
+  ["Onglets et filtres", "/push/7", "Onglet Wheels", [un], { m: 3 }], ["Onglets et filtres", "/push/8", "Onglet Faders", [un], { m: 3 }], ["Onglets et filtres", "/push/{n}", "Filtre de wheels, ou page de faders", [un], { n: [1, 6], m: 3 }],
+  ["Raccourcis", "/key/{n}", "Bouton rapide de l'app, appui et relâché", [un], { n: [1, 11], m: 3 }],
+  ["Réseau", "/network/ip", "Adresse IP d'Eos (app en mode client WiFi)", ["ip:s"]],
+] };
 /* Réglages qui occupent les deux sens d'un encodeur : [libellé, adresse −, argument −, adresse +, argument +] ; 0 = inertie */
 const ENCODEURS = {
   BOITADMX: [["Stick {n} de la page", "/subStick/{n}/scaleOne"], ["Submaster {n}", "/subMaster/{n}/scaleOne"], ["Canal DMX {n}", "/dmxChannel/scaleOne/{n}"], ["Fader Time", "/subMaster/time/scaleOne"]],
@@ -191,6 +198,7 @@ const ENCODEURS = {
   QLAB: [["Tête de lecture", "/playhead/previous", 1, "/playhead/next", 1], ["Sélection", "/select/previous", 1, "/select/next", 1], ["Volume du cue sélectionné, 1 dB", "/cue/selected/sliderLevel/0/+", -1, "/cue/selected/sliderLevel/0/+", 1], ["Position X du cue sélectionné", "/cue/selected/translation/x/+"]],
   MILLUMIN: [["Colonne précédente / suivante", "/action/launchPreviousColumn", 1, "/action/launchNextColumn", 1], ["Position X du calque", "/selectedLayer/position/x/+"], ["Position Y du calque", "/selectedLayer/position/y/+"], ["Rotation du calque", "/selectedLayer/rotation/+"], ["Intensité de la lumière", "/selectedLight/intensity/+"]],
   EOS: [["Roue active {n}", "/eos/active/wheel/{n}"]],
+  EOSAPP: [["Wheel ou fader {n}", "/left/{n}", 0, "/right/{n}", 0]],
 };
 ENCODEURS.BOITADMXMP3 = [...ENCODEURS.BOITADMX, ...ENCODEURS.BOITAMP3];
 delete TYPES.LOCAL; TYPES.SNIFFER.nom = "SNIFFER"; { const a = TYPES.AUTRE; delete TYPES.AUTRE; TYPES.AUTRE = a; }

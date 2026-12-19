@@ -7,6 +7,7 @@ CORR = {  # erreurs de saisie corrigées dans la copie en ligne : fichier -> {li
   'DBWheel-6': {5: ('/dynamicBottom/wheel4/scaleOne', '/dynamicBottom/wheel6/scaleOne'), 6: ('/dynamicBottom/wheel4/scaleOne', '/dynamicBottom/wheel6/scaleOne')},
   'QLmemory-recall': {66 + 31 * 2 + 1: ('1', '0')}, 'memory-recall': {66 + 31 * 2 + 1: ('1', '0'), 29: ('/brightness', '/left/8'), 30: ('/brightness', '/right/8')},
   'DL-Sub-9-10-inertie-f': {3: ('/empty', '/central/push')}, 'Delta2moteur': {3: ('/setzero/', '/setzero')},
+  'BTK_extend-EOS-1-2': {10: ('FS8_extend-EOS-3-4', 'BTK_extend-EOS-3-4')}, 'BTK_extend-EOS-3-4': {10: ('FS8_extend-EOS-1-2', 'BTK_extend-EOS-1-2')},
   'FS-PlayFILE': {21: ('/playFILE', '/left/6')},
 }
 G = []
@@ -41,6 +42,12 @@ g('BTK', 'EOS', 'Macros Eos', "Lancer des macros Eos.",
 eos = lambda a, p, n: f"Macros {a} à {a + 4} : encodeur 1 gauche et droite, bouton central, encodeur 2 gauche et droite. Appui 1 : {p}, appui 2 : {n}."
 g('BTK', 'EOS', 'Macros Eos, mémoires tournantes', "Vingt macros en quatre pages : les appuis des encodeurs tournent les pages. Chargez les quatre mémoires.",
   ('EOS-MACRO-1-5', eos(1, 'page 31-35', 'page 11-15')), ('EOS-MACRO-11-15', eos(11, 'page 1-5', 'page 21-25')), ('EOS-MACRO-21-25', eos(21, 'page 11-15', 'page 31-35')), ('EOS-MACRO-31-35', eos(31, 'page 21-25', 'page 1-5')))
+g('BTK', 'EOSAPP', 'Eos Server App', "Wheels, faders et raccourcis d'Eos ou Nomad sur de vrais encodeurs, par l'Eos Server App. L'onglet ouvert dans l'app, Wheels ou Faders, décide de ce que règlent les encodeurs.",
+  ('BTK_defaultEOSapp', "À côté d'une FS8. Encodeurs : wheels ou faders 9 et 10, avec inertie. Appui 1, bouton central, appui 2 : raccourcis 9, 10 et 11."),
+  ('BTK_extend-EOS-1-2', "Encodeurs : wheels ou faders 1 et 2, avec inertie. Appuis : raccourcis 9 et 11. Bouton central : passe à BTK_extend-EOS-3-4."),
+  ('BTK_extend-EOS-3-4', "Encodeurs : wheels ou faders 3 et 4, avec inertie. Appuis : raccourcis 9 et 11. Bouton central : revient à BTK_extend-EOS-1-2."))
+g('FS8', 'EOSAPP', 'Eos Server App', "",
+  ('FS8_defaultEOSapp', "Encodeurs 1 à 8 : wheels ou faders 1 à 8, avec inertie. Appuis 1 à 6 : filtre de wheels ou page de faders, 7 : onglet Wheels, 8 : onglet Faders. Touches 1 à 8 : raccourcis de l'app."))
 g('BTK', 'BOITAMP3', 'BOITAMP3', "",
   ('RemoteMp3', "Encodeur 1 : volume, appui : piste précédente. Bouton central : arrêt. Appui 2 : piste suivante. La rotation de l'encodeur 2 est libre."),
   ('RemoteMp3playFILE', "Comme RemoteMp3, et l'encodeur 2 lance le fichier 1 (gauche) ou 2 (droite)."),

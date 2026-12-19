@@ -16,7 +16,8 @@ const couple = (app, i) => { const c = ctlDe(app, i); return rotation(app, i) ? 
 
 /* ===== Projet : des mémoires et les appareils qu'elles pilotent ===== */
 const libre = (app, i) => ({ a: APP[app].def[i], s: "nope", i: 1, m: 1, n: "" });
-const estLibre = (app, i, x) => x.m === 1 && x.a === APP[app].def[i];
+/* libre = adresse d'origine ; l'Eos Server App utilise justement ces adresses, avec un autre argument ou un autre mode */
+const estLibre = (m, i, x) => x.m === 1 && x.a === APP[m.app].def[i] && (+x.i === 1 || !type(m.d) || !TYPES[type(m.d)].cmds.some(c => c.re.test(x.a)));
 const memVide = (app, nom) => ({ id: uid(), app, nom, desc: "", d: "", act: APP[app].def.map((_, i) => libre(app, i)), rz: ["nope", 1, 1] });
 const projetVide = () => ({ app: "editeur-memoires", v: 1, nom: "", desc: "", devices: [], memoires: [], filtre: { txt: "", cats: {}, cmds: {} } });
 let P = projetVide(), S = 0, sel = -1, ligneEnLigne = null;

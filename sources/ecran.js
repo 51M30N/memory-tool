@@ -1,7 +1,7 @@
 
 /* ===== Écran : plan de la machine, tableau des actions ===== */
 const argTexte = x => x.m === 0 ? x.s : x.m === 2 ? x.s : txt(x.i);
-const resume = (m, i) => { const x = m.act[i]; if (x.n) return x.n; if (x.m === 2) return "→ " + (x.s === "nope" ? "?" : x.s); if (estLibre(m.app, i, x)) return ""; return x.a.replace(/^\//, "") + " " + (rotation(m.app, i) && x.m === 1 && +x.i === 0 ? "± inertie" : argTexte(x)); };
+const resume = (m, i) => { const x = m.act[i]; if (x.n) return x.n; if (x.m === 2) return "→ " + (x.s === "nope" ? "?" : x.s); if (estLibre(m, i, x)) return ""; return x.a.replace(/^\//, "") + " " + (rotation(m.app, i) && x.m === 1 && +x.i === 0 ? "± inertie" : argTexte(x)); };
 const repere = app => el("span", { cls: "rep " + app, title: APP[app].nom }, app);
 function rendreOnglets() {
   $("onglets").replaceChildren(...P.memoires.map((m, i) => el("button", { role: "tab", "aria-selected": String(i === S), onclick: () => changer(i) }, repere(m.app), m.nom || "(sans nom)")));
@@ -14,6 +14,8 @@ function rendrePlan() { const m = mem(), A = APP[m.app]; $("plan").className = "
     return el("div", { cls: "ctl" }, el("b", {}, c.nom), ...c.e.map(b)); })); marquer(); }
 function choisirLigne(i, va) { sel = i; marquer(); if (va) { const tr = $("lignes").querySelector(`tr[data-i="${i}"]`); tr.scrollIntoView({ block: "center" }); tr.querySelector(".adr, .arg").focus({ preventScroll: true }); } }
 function marquer() { document.querySelectorAll("#lignes tr[data-i], #plan button").forEach(n => n.classList.toggle("sel", +n.dataset.i === sel)); $("bEff").disabled = $("bSerie").disabled = sel < 0; }
+/* lien vers le site pour l'Eos Server App, aussi proposé quand on pilote Eos en direct */
+const lienSite = t => { const T = TYPES[t]; if (T.lien) return el("p", { cls: "note" }, el("a", { href: T.lien, target: "_blank", rel: "noopener" }, "Présentation de l'" + T.nom)); if (t === "EOS") return el("p", { cls: "note" }, "Encodeurs, faders et raccourcis sur Eos ou Nomad : voir l'", el("a", { href: TYPES.EOSAPP.lien, target: "_blank", rel: "noopener" }, "Eos Server App"), "."); return ""; };
 const optDev = v => { const o = [["", "à choisir"], ...P.devices.map(d => [d.host, d.host]), ["+", "Ajouter dans Setup…"]]; if (v && !dev(v)) o.push([v, v + " (absent)"]); return o.map(([a, b]) => el("option", { value: a, selected: a === v }, b)); };
 function combo(cls, label, val, ouvre, saisie) { const n = el("input", { cls: "mono " + cls, role: "combobox", "aria-expanded": "false", autocomplete: "off", spellcheck: false, "aria-label": label, value: val });
   n.addEventListener("focus", () => { n.dataset.neuf = 1; ouvre(n); }); n.addEventListener("click", () => $("sug").hidden && ouvre(n)); n.addEventListener("input", () => { delete n.dataset.neuf; saisie(n.value); ouvre(n); });
@@ -26,11 +28,11 @@ function rendreTableau() {
 function ligne(m, i, r, c) {
   const x = m.act[i], rot = rotation(m.app, i), quoi = c.nom + " " + R[r], j = couple(m.app, i), maj = (k, v) => { memo("c" + m.id + i + k); x[k] = v; etat(); sauver(); }, refaire = foc => { rendreTableau(); sauver(); if (foc) { const n = $("lignes").querySelector(`tr[data-i="${i}"] ${foc}`); if (n) { n.focus(); return n; } } };
   const iM = el("select", { "aria-label": "Mode, " + quoi, onchange: e => { memo(); const v = +e.target.value; if (v === 2 && x.m !== 2) { x.a = "localPreset"; if (x.s !== "nope" && !P.memoires.some(y => y.nom === x.s)) x.s = "nope"; } else if (x.m === 2) { x.a = APP[m.app].def[i]; x.s = "nope"; } if (v === 4 && x.s[0] !== "/") x.s = x.a[0] === "/" ? x.a : "nope"; if (v === 3 && +x.i === 0) x.i = 1; if (v === 0 && x.s === "nope" && x.m !== 2) x.s = txt(x.i); if (v === 1 && x.m === 0 && entier(x.s)) x.i = +x.s; x.m = v; refaire(v === 2 ? ".arg" : ""); } }, MODES.filter(y => !rot || y[0] < 3 || y[0] === x.m).map(([v, t]) => el("option", { value: v, selected: v === x.m }, t)));
-  const ouvreA = n => { const c0 = trouver(m, x); ouvrirSug(n, type(m.d) ? null : [[false, P.devices.length ? "Choisissez l'appareil de la mémoire, en haut, pour avoir des suggestions" : "Ajoutez vos appareils dans Setup pour avoir des suggestions"]], sugAdresses(m, i, n.dataset.neuf && (c0 || estLibre(m.app, i, x)) ? "" : n.value), s => {
+  const ouvreA = n => { const c0 = trouver(m, x); ouvrirSug(n, type(m.d) ? null : [[false, P.devices.length ? "Choisissez l'appareil de la mémoire, en haut, pour avoir des suggestions" : "Ajoutez vos appareils dans Setup pour avoir des suggestions"]], sugAdresses(m, i, n.dataset.neuf && (c0 || estLibre(m, i, x)) ? "" : n.value), s => {
       memo(); if (s.paire) { const [p, q] = r === "moins" ? [i, j] : [j, i]; [[p, 0], [q, 1]].forEach(([k, z]) => { poserCmd(m, k, s.paire[z][0], connu(type(m.d), s.paire[z][0]), s.paire[z][1]); }); }
       else if (s.c && s.c === c0) x.a = s.v; else poserCmd(m, i, s.v, s.c); const n2 = refaire(".adr"), k = x.a.match(/\d+/), ex = s.c && s.c.ex && x.a.indexOf(s.c.ex);
       if (n2) { if (ex > 0) n2.setSelectionRange(ex, ex + s.c.ex.length); else if (k) n2.setSelectionRange(k.index, k.index + k[0].length); fermerSug(); } }); };
-  const iA = x.m === 2 ? el("div", { cls: "aide mono fixe" }, "localPreset") : combo("adr", "Message OSC, " + quoi, estLibre(m.app, i, x) ? "" : x.a, ouvreA, v => { const av = x.a; v = v.trim() || APP[m.app].def[i]; memo("a" + m.id + i); x.a = v; if (j >= 0 && m.act[j].a === av && m.act[j].m !== 2) { m.act[j].a = v; const o = $("lignes").querySelector(`tr[data-i="${j}"] .adr`); if (o) o.value = v; } etat(); sauver(); }); if (x.m !== 2) iA.placeholder = APP[m.app].def[i];
+  const iA = x.m === 2 ? el("div", { cls: "aide mono fixe" }, "localPreset") : combo("adr", "Message OSC, " + quoi, estLibre(m, i, x) ? "" : x.a, ouvreA, v => { const av = x.a; v = v.trim() || APP[m.app].def[i]; memo("a" + m.id + i); x.a = v; if (j >= 0 && m.act[j].a === av && m.act[j].m !== 2) { m.act[j].a = v; const o = $("lignes").querySelector(`tr[data-i="${j}"] .adr`); if (o) o.value = v; } etat(); sauver(); }); if (x.m !== 2) iA.placeholder = APP[m.app].def[i];
   const champN = (cls, lab) => combo(cls, lab + ", " + quoi, x.i, n => { const s = sugArg(m, i, n.dataset.neuf ? "" : n.value); ouvrirSug(n, s.titre, s.o, v => { memo(); if (entier(v.v)) x.i = +v.v; else { x.m = 0; x.s = v.v; } refaire(".arg"); fermerSug(); }); }, v => maj("i", /^[+-]?\d+$/.test(v.trim()) ? +v : v));
   const champS = (lab, f) => combo("arg", lab + ", " + quoi, x.s === "nope" && x.m === 2 ? "" : x.s, f, v => maj("s", v.trim() === v ? v : v.trimStart()));
   const arg = x.m === 1 ? champN("arg", "Nombre") : x.m === 3 ? champN("arg", "Valeur à l'appui")
@@ -43,7 +45,7 @@ function ligne(m, i, r, c) {
 /* met à jour contrôles, plan et colonne de droite sans toucher aux champs en cours de saisie */
 function etat() {
   const m = mem(); if (!m) return;
-  $("lignes").querySelectorAll("tr[data-i]").forEach(tr => { const i = +tr.dataset.i, x = m.act[i], r = controler(m, i), lib = estLibre(m.app, i, x); tr.classList.toggle("lib", lib); tr.querySelector(".ctl").replaceChildren(...r.map(([n, t]) => el("div", { cls: "msg " + n }, t)));
+  $("lignes").querySelectorAll("tr[data-i]").forEach(tr => { const i = +tr.dataset.i, x = m.act[i], r = controler(m, i), lib = estLibre(m, i, x); tr.classList.toggle("lib", lib); tr.querySelector(".ctl").replaceChildren(...r.map(([n, t]) => el("div", { cls: "msg " + n }, t)));
     tr.querySelector(".expl").textContent = lib ? "Libre" : x.m === 1 && rotation(m.app, i) && +x.i === 0 ? "Inertie" : x.m === 3 ? "0 au relâché" : x.m === 2 ? "" : ""; });
   const k = nomKo(m); $("nomKo").textContent = k; $("nomKo").hidden = !k;
   rendrePlan(); rendreDroite();
@@ -52,7 +54,7 @@ function rendreDroite() {
   const m = mem(), n = erreurs(m), memes = P.memoires.filter(y => y.app === m.app);
   $("dlNom").replaceChildren(repere(m.app), m.nom || "(sans nom)"); $("bDl").disabled = n > 0; $("dlKo").textContent = n ? (n > 1 ? n + " erreurs à corriger" : "Une erreur à corriger") + " avant de télécharger" : ""; $("bZip").hidden = P.memoires.length < 2;
   const d = dev(m.d), T = d && TYPES[d.type], port = d && (d.port || T.port || (T.logiciel || T.libre ? "" : "8888"));
-  const L = !d ? [el("p", { cls: "note" }, "Choisissez l'appareil piloté : le réglage réseau s'affiche ici.")] : [el("p", {}, "Page Network, ligne ", el("b", {}, "isolé"), " :"), el("table", { cls: "res" }, el("tbody", {}, el("tr", {}, el("th", {}, "IP"), el("td", {}, "celle de " + d.host)), el("tr", {}, el("th", {}, "Port"), el("td", {}, port || "port d'entrée OSC réglé dans " + T.nom)))), T.logiciel && port ? el("p", { cls: "note" }, "Port à vérifier dans " + T.nom + ".") : ""];
+  const L = !d ? [el("p", { cls: "note" }, "Choisissez l'appareil piloté : le réglage réseau s'affiche ici.")] : [el("p", {}, "Page Network, ligne ", el("b", {}, "isolé"), " :"), el("table", { cls: "res" }, el("tbody", {}, el("tr", {}, el("th", {}, "IP"), el("td", {}, "celle de " + d.host)), el("tr", {}, el("th", {}, "Port"), el("td", {}, port || "port d'entrée OSC réglé dans " + T.nom)))), T.logiciel && port ? el("p", { cls: "note" }, "Port à vérifier dans " + T.nom + ".") : "", lienSite(d.type)];
   $("reseau").replaceChildren(...L);
 }
 
@@ -91,7 +93,7 @@ function rendreDevs() { $("nbDev").textContent = P.devices.length || "";
     el("select", { "aria-label": "Type de " + d.host, onchange: e => { memo(); d.type = e.target.value; tout(); sauver(); } }, optionsType(d.type)),
     el("button", { cls: "ic", "aria-label": "Retirer " + d.host, title: "Retirer", onclick: () => { memo(); P.devices.splice(i, 1); tout(); sauver(); } }, "×")),
     el("div", { cls: "l2" }, el("label", { htmlFor: "po" + i }, "Port d'entrée OSC"), el("input", { id: "po" + i, value: d.port, inputMode: "numeric", maxLength: 5, placeholder: T.port || (T.logiciel || T.libre ? "à relever dans l'appareil" : "8888"), oninput: e => { memo("po" + i); d.port = e.target.value.replace(/\D/g, ""); sauver(); } }),
-      ...(aMem ? [el("label", { htmlFor: "me" + i }, "Mémoires"), el("input", { id: "me" + i, value: d.mems, placeholder: "ROUGE, NOIR…", oninput: e => { memo("me" + i); d.mems = e.target.value; sauver(); } })] : []))); })); }
+      ...(aMem ? [el("label", { htmlFor: "me" + i }, "Mémoires"), el("input", { id: "me" + i, value: d.mems, placeholder: "ROUGE, NOIR…", oninput: e => { memo("me" + i); d.mems = e.target.value; sauver(); } })] : [])), lienSite(d.type)); })); }
 function rendreFiltres() { $("filtreTxt").value = P.filtre.txt; const ouverts = new Set([...$("filtres").querySelectorAll("details[open]")].map(d => d.dataset.t)), ts = [...new Set(P.devices.map(d => d.type))].filter(t => TYPES[t].cmds.length);
   $("filtres").replaceChildren(...(ts.length ? ts.map(t => { const cs = TYPES[t].cmds.filter(envoyable); return el("details", { "data-t": t, open: ouverts.has(t) }, el("summary", {}, TYPES[t].nom), ...[...new Set(cs.map(c => c.cat))].map(cat => { const on = catVisible(t, cat);
     return el("div", { cls: "cat" }, el("label", {}, el("input", { type: "checkbox", checked: on, onchange: e => { memo(); P.filtre.cats[t + "|" + cat] = e.target.checked; rendreFiltres(); sauver(); } }), el("b", {}, cat)),
@@ -105,10 +107,10 @@ function prendreExemple(g, ms) { memo(); let n = 0, deja = 0; ms.forEach(q => { 
 function rendreExemples() {
   const btn = (v, t, on, f) => el("button", { "aria-pressed": String(on), onclick: f }, t), types = [...new Set(EXEMPLES.map(g => g.type))];
   $("exFiltre").replaceChildren(el("div", { cls: "onglets" }, [["", "Toutes"], ["BTK", "BOITACLIK"], ["FS8", "FS8"]].map(([v, t]) => btn(v, t, exApp === v, () => { exApp = v; rendreExemples(); }))), el("div", { cls: "onglets" }, [["", "Tous les appareils"], ...types.map(t => [t, TYPES[t].nom])].map(([v, t]) => btn(v, t, exType === v, () => { exType = v; rendreExemples(); }))));
-  const gs = EXEMPLES.filter(g => (!exApp || g.app === exApp) && (!exType || g.type === exType));
+  const gs = EXEMPLES.filter(g => (!exApp || g.app === exApp) && (!exType || g.type === exType || TYPES[g.type].avec === exType));
   /* un même sujet pour les deux machines : une seule carte, chaque mémoire porte le repère de sa machine */
   const cartes = new Map(); gs.forEach(g => { const k = g.type + g.nom; cartes.has(k) ? cartes.get(k).push(g) : cartes.set(k, [g]); });
-  $("exListe").replaceChildren(...(cartes.size ? [...cartes.values()].map(c => el("section", { cls: "card" }, el("h2", {}, el("span", {}, c[0].nom), c[0].nom !== TYPES[c[0].type].nom && el("small", {}, TYPES[c[0].type].nom)), ...[...new Set(c.map(g => g.desc).filter(Boolean))].map(d => el("p", { cls: "exd" }, d)),
+  $("exListe").replaceChildren(...(cartes.size ? [...cartes.values()].map(c => el("section", { cls: "card" }, el("h2", {}, el("span", {}, c[0].nom), c[0].nom !== TYPES[c[0].type].nom && el("small", {}, TYPES[c[0].type].nom)), ...[...new Set(c.map(g => g.desc).filter(Boolean))].map(d => el("p", { cls: "exd" }, d)), lienSite(c[0].type),
     ...c.flatMap(g => g.mems.map(q => el("div", { cls: "exm" }, el("div", {}, repere(g.app), el("b", { cls: "mono" }, q.nom), el("p", {}, q.desc)), el("div", { cls: "row" }, el("button", { cls: "btn g p", onclick: () => prendreExemple(g, [q]) }, "Ajouter"), el("button", { cls: "btn g p", title: "Fichier prêt pour Upload Memory", onclick: () => telecharger(new Blob([q.t.replace(/\r?\n/g, "\r\n") + "\r\n"], { type: "application/octet-stream" }), q.nom) }, "Télécharger"))))),
     el("div", { cls: "row" }, ...c.filter(g => g.mems.length > 1).map(g => el("button", { cls: "btn p", onclick: () => prendreExemple(g, g.mems) }, "Ajouter les " + g.mems.length + (c.length > 1 ? " " + g.app : "")))))) : [el("p", { cls: "note" }, "Aucun exemple pour ce choix.")]));
   const z = $("exLigne"); z.hidden = !exLigne.length; z.replaceChildren(el("h2", {}, "Projets publiés"), ...lignesExemples(exLigne));
