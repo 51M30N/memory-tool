@@ -2,8 +2,9 @@
 /* ===== Écran : plan de la machine, tableau des actions ===== */
 const argTexte = x => x.m === 0 ? x.s : x.m === 2 ? x.s : txt(x.i);
 const resume = (m, i) => { const x = m.act[i]; if (x.n) return x.n; if (x.m === 2) return "→ " + (x.s === "nope" ? "?" : x.s); if (estLibre(m.app, i, x)) return ""; return x.a.replace(/^\//, "") + " " + (rotation(m.app, i) && x.m === 1 && +x.i === 0 ? "± inertie" : argTexte(x)); };
+const repere = app => el("span", { cls: "rep " + app, title: APP[app].nom }, app);
 function rendreOnglets() {
-  $("onglets").replaceChildren(...P.memoires.map((m, i) => el("button", { role: "tab", "aria-selected": String(i === S), onclick: () => changer(i) }, m.nom || "(sans nom)", el("small", {}, APP[m.app].nom))));
+  $("onglets").replaceChildren(...P.memoires.map((m, i) => el("button", { role: "tab", "aria-selected": String(i === S), onclick: () => changer(i) }, repere(m.app), m.nom || "(sans nom)")));
   const m = mem(); $("edit").hidden = !m; $("vide").hidden = !!m; $("droite").hidden = !m; $("pMem").classList.toggle("seul", !m);
   if (m) { if (document.activeElement !== $("memNom")) $("memNom").value = m.nom; if (document.activeElement !== $("memDesc")) $("memDesc").value = m.desc; $("memDev").replaceChildren(...optDev(m.d)); $("memDevP").style.background = coul(m.d); $("memNom").maxLength = 60; $("bSerie").hidden = m.app !== "FS8"; }
 }
@@ -49,7 +50,7 @@ function etat() {
 }
 function rendreDroite() {
   const m = mem(), n = erreurs(m), memes = P.memoires.filter(y => y.app === m.app);
-  $("dlNom").textContent = m.nom || "(sans nom)"; $("bDl").disabled = n > 0; $("dlKo").textContent = n ? (n > 1 ? n + " erreurs à corriger" : "Une erreur à corriger") + " avant de télécharger" : ""; $("bZip").hidden = P.memoires.length < 2;
+  $("dlNom").replaceChildren(repere(m.app), m.nom || "(sans nom)"); $("bDl").disabled = n > 0; $("dlKo").textContent = n ? (n > 1 ? n + " erreurs à corriger" : "Une erreur à corriger") + " avant de télécharger" : ""; $("bZip").hidden = P.memoires.length < 2;
   const d = dev(m.d), T = d && TYPES[d.type], port = d && (d.port || T.port || (T.logiciel || T.libre ? "" : "8888"));
   const L = !d ? [el("p", { cls: "note" }, "Choisissez l'appareil piloté : le réglage réseau s'affiche ici.")] : [el("p", {}, "Page Network, ligne ", el("b", {}, "isolé"), " :"), el("table", { cls: "res" }, el("tbody", {}, el("tr", {}, el("th", {}, "IP"), el("td", {}, "celle de " + d.host)), el("tr", {}, el("th", {}, "Port"), el("td", {}, port || "port d'entrée OSC réglé dans " + T.nom)))), T.logiciel && port ? el("p", { cls: "note" }, "Port à vérifier dans " + T.nom + ".") : ""];
   $("reseau").replaceChildren(...L);
@@ -105,9 +106,11 @@ function rendreExemples() {
   const btn = (v, t, on, f) => el("button", { "aria-pressed": String(on), onclick: f }, t), types = [...new Set(EXEMPLES.map(g => g.type))];
   $("exFiltre").replaceChildren(el("div", { cls: "onglets" }, [["", "Toutes"], ["BTK", "BOITACLIK"], ["FS8", "FS8"]].map(([v, t]) => btn(v, t, exApp === v, () => { exApp = v; rendreExemples(); }))), el("div", { cls: "onglets" }, [["", "Tous les appareils"], ...types.map(t => [t, TYPES[t].nom])].map(([v, t]) => btn(v, t, exType === v, () => { exType = v; rendreExemples(); }))));
   const gs = EXEMPLES.filter(g => (!exApp || g.app === exApp) && (!exType || g.type === exType));
-  $("exListe").replaceChildren(...(gs.length ? gs.map(g => el("section", { cls: "card" }, el("h2", {}, el("span", {}, g.nom), el("small", {}, APP[g.app].nom + " · " + TYPES[g.type].nom)), g.desc && el("p", { cls: "exd" }, g.desc),
-    ...g.mems.map(q => el("div", { cls: "exm" }, el("div", {}, el("b", { cls: "mono" }, q.nom), el("p", {}, q.desc)), el("div", { cls: "row" }, el("button", { cls: "btn g p", onclick: () => prendreExemple(g, [q]) }, "Ajouter"), el("button", { cls: "btn g p", title: "Fichier prêt pour Upload Memory", onclick: () => telecharger(new Blob([q.t.replace(/\r?\n/g, "\r\n") + "\r\n"], { type: "application/octet-stream" }), q.nom) }, "Télécharger")))),
-    g.mems.length > 1 && el("button", { cls: "btn p", onclick: () => prendreExemple(g, g.mems) }, "Ajouter les " + g.mems.length))) : [el("p", { cls: "note" }, "Aucun exemple pour ce choix.")]));
+  /* un même sujet pour les deux machines : une seule carte, chaque mémoire porte le repère de sa machine */
+  const cartes = new Map(); gs.forEach(g => { const k = g.type + g.nom; cartes.has(k) ? cartes.get(k).push(g) : cartes.set(k, [g]); });
+  $("exListe").replaceChildren(...(cartes.size ? [...cartes.values()].map(c => el("section", { cls: "card" }, el("h2", {}, el("span", {}, c[0].nom), c[0].nom !== TYPES[c[0].type].nom && el("small", {}, TYPES[c[0].type].nom)), ...[...new Set(c.map(g => g.desc).filter(Boolean))].map(d => el("p", { cls: "exd" }, d)),
+    ...c.flatMap(g => g.mems.map(q => el("div", { cls: "exm" }, el("div", {}, repere(g.app), el("b", { cls: "mono" }, q.nom), el("p", {}, q.desc)), el("div", { cls: "row" }, el("button", { cls: "btn g p", onclick: () => prendreExemple(g, [q]) }, "Ajouter"), el("button", { cls: "btn g p", title: "Fichier prêt pour Upload Memory", onclick: () => telecharger(new Blob([q.t.replace(/\r?\n/g, "\r\n") + "\r\n"], { type: "application/octet-stream" }), q.nom) }, "Télécharger"))))),
+    el("div", { cls: "row" }, ...c.filter(g => g.mems.length > 1).map(g => el("button", { cls: "btn p", onclick: () => prendreExemple(g, g.mems) }, "Ajouter les " + g.mems.length + (c.length > 1 ? " " + g.app : "")))))) : [el("p", { cls: "note" }, "Aucun exemple pour ce choix.")]));
   const z = $("exLigne"); z.hidden = !exLigne.length; z.replaceChildren(el("h2", {}, "Projets publiés"), ...lignesExemples(exLigne));
 }
 async function chargerExLigne() { if (!API_URL || chargerExLigne.fait) return; chargerExLigne.fait = true; try { exLigne = (await api("exemples")).exemples; rendreExemples(); } catch { chargerExLigne.fait = false; } }

@@ -36,16 +36,16 @@ g('BTK', 'DLIGHT', "Roues d'attributs, deux par deux", "Régler les attributs d'
   ('DBWheel-3-4', "Encodeurs : roues 3 et 4. Appuis : famille d'attributs précédente / suivante. Bouton central : revient aux roues 1 et 2."))
 g('BTK', 'DLIGHT', "Roues d'attributs, en anneau", "L'encodeur 1 choisit la roue, l'encodeur 2 la règle. Appuis : famille d'attributs précédente / suivante. Bouton central : retour à la roue 1. Chargez les six mémoires.",
   *[(f'DBWheel-{n}', f"L'encodeur 2 règle la roue {n}, par pas de 5. L'encodeur 1 passe à la roue {(n - 2) % 6 + 1} ou {n % 6 + 1}.") for n in range(1, 7)])
-g('BTK', 'EOS', 'Macros Eos', "Lancer des macros depuis la BOITACLIK.",
+g('BTK', 'EOS', 'Macros Eos', "Lancer des macros Eos.",
   ('EOS-MACRO-1-7', "Une macro par geste, de 1 à 7 : encodeur 1 (gauche, droite, appui), bouton central, encodeur 2 (appui, gauche, droite)."))
 eos = lambda a, p, n: f"Macros {a} à {a + 4} : encodeur 1 gauche et droite, bouton central, encodeur 2 gauche et droite. Appui 1 : {p}, appui 2 : {n}."
 g('BTK', 'EOS', 'Macros Eos, mémoires tournantes', "Vingt macros en quatre pages : les appuis des encodeurs tournent les pages. Chargez les quatre mémoires.",
   ('EOS-MACRO-1-5', eos(1, 'page 31-35', 'page 11-15')), ('EOS-MACRO-11-15', eos(11, 'page 1-5', 'page 21-25')), ('EOS-MACRO-21-25', eos(21, 'page 11-15', 'page 31-35')), ('EOS-MACRO-31-35', eos(31, 'page 21-25', 'page 1-5')))
-g('BTK', 'BOITAMP3', 'Télécommande MP3', "Piloter une BOITAMP3.",
+g('BTK', 'BOITAMP3', 'BOITAMP3', "",
   ('RemoteMp3', "Encodeur 1 : volume, appui : piste précédente. Bouton central : arrêt. Appui 2 : piste suivante. La rotation de l'encodeur 2 est libre."),
   ('RemoteMp3playFILE', "Comme RemoteMp3, et l'encodeur 2 lance le fichier 1 (gauche) ou 2 (droite)."),
   ('RemoteMP3-BTK', "Encodeur 1 : piste précédente / suivante, appui : fichier 13. Bouton central : arrêt. Encodeur 2 : volume, appui : fichier 16."))
-g('BTK', 'PIXLED', 'Mémoires PixLed', "Rappeler les mémoires QLmemory_1 à 5 d'un PixLed et régler la luminosité.",
+g('BTK', 'PIXLED', 'Mémoires PixLed', "Rappeler les mémoires d'un PixLed et régler la luminosité.",
   ('QLmemoryrecall', "QLmemory_1 à 5 : encodeur 1 gauche, droite, appui, bouton central, appui 2. Encodeur 2 : luminosité par pas de 15."),
   ('QLmemoryrecall-BTK', "Même disposition, luminosité par pas de 30."))
 g('BTK', 'STEPPER', 'Deux moteurs', "Piloter à la main les deux moteurs d'un STEPPER.",
@@ -63,7 +63,7 @@ g('FS8', 'BOITADMX', 'Submasters BOITADMX', "Les 64 submasters de la BOITADMX (f
   ('BOITADMX-sub', "Encodeurs : sticks 1 à 8 de la page, appuis : pages 1 à 8, touches : flash du stick. " + I))
 g('FS8', 'EOS', 'Macros Eos', "",
   ('32eosmacrofire-FS8', "Trente-deux macros. Appuis : 1 à 8, touches : 9 à 16, encodeurs vers la gauche : 17 à 24, vers la droite : 25 à 32."))
-g('FS8', 'BOITAMP3', 'Lecteur MP3', "Piloter une BOITAMP3.",
+g('FS8', 'BOITAMP3', 'BOITAMP3', "",
   ('FS-PlayFILE', "Touches 1 à 8 : fichiers 1 à 8. Les encodeurs sont libres."),
   ('playFILE-VolumeMP3-FS8', "Vingt-huit fichiers : appuis 1 à 7, touches 8 à 14, encodeurs vers la gauche 15 à 21, vers la droite 22 à 28. Encodeur 8 : volume, appui et touche 8 : arrêt."))
 g('FS8', 'PIXLED', 'Mémoires PixLed', "",
