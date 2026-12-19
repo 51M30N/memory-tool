@@ -3,14 +3,16 @@
 const argTexte = x => x.m === 0 ? x.s : x.m === 2 ? x.s : txt(x.i);
 const resume = (m, i) => { const x = m.act[i]; if (x.n) return x.n; if (x.m === 2) return "→ " + (x.s === "nope" ? "?" : x.s); if (estLibre(m, i, x)) return ""; return x.a.replace(/^\//, "") + " " + (rotation(m.app, i) && x.m === 1 && +x.i === 0 ? "± inertie" : argTexte(x)); };
 const repere = app => el("span", { cls: "rep " + app, title: APP[app].nom }, app);
+/* la description prend la hauteur de son texte */
+function ajusterDesc() { const t = $("memDesc"); if (!t.offsetParent) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
 function rendreOnglets() {
   $("onglets").replaceChildren(...P.memoires.map((m, i) => el("button", { role: "tab", "aria-selected": String(i === S), onclick: () => changer(i) }, repere(m.app), m.nom || "(sans nom)")));
   const m = mem(); $("edit").hidden = !m; $("vide").hidden = !!m; $("droite").hidden = !m; $("pMem").classList.toggle("seul", !m);
-  if (m) { if (document.activeElement !== $("memNom")) $("memNom").value = m.nom; if (document.activeElement !== $("memDesc")) $("memDesc").value = m.desc; $("memDev").replaceChildren(...optDev(m.d)); $("memDevP").style.background = coul(m.d); $("memNom").maxLength = 60; $("bSerie").hidden = m.app !== "FS8"; }
+  if (m) { if (document.activeElement !== $("memNom")) $("memNom").value = m.nom; if (document.activeElement !== $("memDesc")) $("memDesc").value = m.desc; ajusterDesc(); $("memDev").replaceChildren(...optDev(m.d)); $("memDevP").style.background = coul(m.d); $("memNom").maxLength = 60; $("bSerie").hidden = m.app !== "FS8"; }
 }
 function changer(i) { S = i; sel = -1; fermerSug(); rendreOnglets(); rendreTableau(); sauver(); }
 function rendrePlan() { const m = mem(), A = APP[m.app]; $("plan").className = "plan " + m.app;
-  $("plan").replaceChildren(...A.ctl.map(c => { const b = ([i, r]) => { const x = m.act[i], t = resume(m, i), ko = controler(m, i).some(q => q[0] === "err"); return el("button", { cls: "pl " + r + (t ? "" : " lib") + (ko ? " ko" : ""), "data-i": i, "aria-label": c.nom + ", " + R[r] + " : " + (t || "libre"), title: x.m === 2 ? "Rappelle " + x.s : x.a + " " + argTexte(x), style: "--c:" + (t && x.m !== 2 ? coul(m.d) : "transparent"), onclick: () => choisirLigne(i, true) }, el("i", {}, { moins: "−", plus: "+", push: "●", key: "■" }[r]), el("span", {}, ...(t || "libre").split("/").flatMap((z, k) => k ? ["/", el("wbr"), z] : [z]))); };
+  $("plan").replaceChildren(...A.ctl.map(c => { const b = ([i, r]) => { const x = m.act[i], t = resume(m, i), ko = controler(m, i).some(q => q[0] === "err"); return el("button", { cls: "pl " + r + (t ? "" : " lib") + (ko ? " ko" : ""), "data-i": i, "aria-label": c.nom + ", " + R[r] + " : " + (t || "libre"), title: x.m === 2 ? "Rappelle " + x.s : x.a + " " + argTexte(x), style: "--c:" + (t && x.m !== 2 ? coul(m.d) : "transparent"), onclick: () => choisirLigne(i, true) }, el("i", {}, { moins: "−", plus: "+", push: "●", key: "■" }[r]), el("span", {}, ...(t || "libre").split(/(?<=\/)|(?<=[a-z])(?=[A-Z])/).flatMap((z, k) => k ? [el("wbr"), z] : [z]))); };
     return el("div", { cls: "ctl" }, el("b", {}, c.nom), ...c.e.map(b)); })); marquer(); }
 function choisirLigne(i, va) { sel = i; marquer(); if (va) { const tr = $("lignes").querySelector(`tr[data-i="${i}"]`); tr.scrollIntoView({ block: "center" }); tr.querySelector(".adr, .arg").focus({ preventScroll: true }); } }
 function marquer() { document.querySelectorAll("#lignes tr[data-i], #plan button").forEach(n => n.classList.toggle("sel", +n.dataset.i === sel)); $("bEff").disabled = $("bSerie").disabled = sel < 0; }
@@ -63,11 +65,13 @@ function ajouterMem(m) { memo(); P.memoires.push(m); changer(P.memoires.length -
 function nomNeuf(app, b) { const A = APP[app]; let n = b.slice(0, A.max), k = 2; while (P.memoires.some(m => m.app === app && m.nom === n)) { const s = "-" + k++; n = b.slice(0, A.max - s.length) + s; } return n; }
 for (const a of ["BTK", "FS8"]) for (const b of document.querySelectorAll(`[data-neuf="${a}"]`)) b.onclick = () => { const n = memVide(a, nomNeuf(a, "memoire-1")); n.d = mem() ? mem().d : P.devices.length === 1 ? P.devices[0].host : ""; ajouterMem(n); $("memNom").focus(); $("memNom").select(); };
 $("memNom").oninput = e => { const m = mem(), av = m.nom; memo("nom" + m.id); m.nom = e.target.value.trim(); if (av) toutes().forEach(y => { if (y.x.m === 2 && y.x.s === av && y.m.app === m.app) y.x.s = m.nom; }); rendreOnglets(); etat(); $("lignes").querySelectorAll("tr[data-i]").forEach(tr => { const x = m.act[+tr.dataset.i]; if (x.m === 2) tr.querySelector(".arg").value = x.s; }); sauver(); };
-$("memDesc").oninput = e => { memo("desc" + mem().id); mem().desc = e.target.value; sauver(); };
+$("memDesc").oninput = e => { memo("desc" + mem().id); mem().desc = e.target.value; ajusterDesc(); sauver(); };
+addEventListener("resize", ajusterDesc);
 $("memDev").onchange = e => { if (e.target.value === "+") { e.target.value = mem().d; location.hash = "#setup"; return; } memo(); mem().d = e.target.value; rendreOnglets(); rendreTableau(); sauver(); };
 $("memDup").onclick = () => { const m = JSON.parse(JSON.stringify(mem())); m.id = uid(); m.nom = nomNeuf(m.app, m.nom || "memoire"); ajouterMem(m); };
 $("memSup").onclick = () => { const m = mem(); memo(); P.memoires.splice(S, 1); changer(Math.max(0, S - 1)); toast("« " + m.nom + " » supprimée. Annuler la remet."); };
 $("bEff").onclick = () => { if (sel < 0) return; memo(); const m = mem(); m.act[sel] = libre(m.app, sel); rendreTableau(); sauver(); };
+addEventListener("beforeprint", () => { const m = mem(); if (m) $("imp").replaceChildren(el("h2", {}, repere(m.app), m.nom || "(sans nom)", m.d && el("small", {}, m.d)), m.desc && el("p", {}, m.desc)); });
 $("bPrint").onclick = () => print();
 /* recopie une action sur les encodeurs ou touches suivants en augmentant un numéro */
 $("bSerie").onclick = () => { const m = mem(), i = sel; if (i < 0 || m.app !== "FS8") return; const x = m.act[i], k0 = i >> 2, r = i & 3, rot = r === 1 || r === 2; if (k0 === 7) return toast("C'est déjà la dernière colonne"); const chA = x.m !== 2 && /\d/.test(x.a), chV = x.m === 2 || x.m === 0 ? /\d/.test(x.s) : !(rot && +x.i === 0);

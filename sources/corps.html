@@ -29,8 +29,9 @@
       <div class="row barre"><div class="onglets" id="onglets" role="tablist"></div><button class="btn g p" data-neuf="BTK">+ BOITACLIK</button><button class="btn g p" data-neuf="FS8">+ FS8</button><button class="btn g p importer" title="Ouvre un fichier mémoire téléchargé depuis une BOITACLIK ou une FS8, et l'ajoute au projet">Importer une mémoire</button></div>
       <div id="vide" class="vide"><p>Créez une mémoire, ou partez d'une mémoire existante.</p><div class="row"><button class="btn" data-neuf="BTK">Mémoire BOITACLIK</button><button class="btn" data-neuf="FS8">Mémoire FS8</button><button class="btn g importer">Importer une mémoire</button><a class="btn g" href="#exemples">Voir les exemples</a></div></div>
       <div id="edit">
-        <div class="row tete"><label class="row">Nom <input id="memNom" class="mono"></label><label class="row">Appareil <span class="puce" id="memDevP"></span><select id="memDev" class="mono"></select></label><input id="memDesc" aria-label="Description" placeholder="À quoi sert cette mémoire">
-          <button class="btn g p" id="memDup">Dupliquer</button><button class="btn d p" id="memSup">Supprimer</button></div>
+        <div class="row tete"><label class="row">Nom <input id="memNom" class="mono"></label><label class="row">Appareil <span class="puce" id="memDevP"></span><select id="memDev" class="mono"></select></label><button class="btn g p" id="memDup">Dupliquer</button><button class="btn d p" id="memSup">Supprimer</button></div>
+        <textarea id="memDesc" rows="1" aria-label="Description" placeholder="À quoi sert cette mémoire"></textarea>
+        <div id="imp"></div>
         <div id="nomKo" class="msg err" hidden></div>
         <div id="plan"></div>
         <div class="row actions"><button class="btn g p" id="bSerie" title="Recopie l'action choisie sur les encodeurs suivants en augmentant le numéro">Recopier en série</button><button class="btn g p" id="bEff" title="Remet l'action choisie comme à l'origine">Effacer l'action</button><button class="btn g p" id="bPrint">Imprimer le plan</button></div>
