@@ -201,7 +201,7 @@ dialog textarea{font-family:var(--fb)}
 
     <h3>Logiciels</h3>
     <table><tbody>
-      <tr><th>D::Light</th><td>Le port 7000 est celui de nos exemples&nbsp;: vérifiez le port d'entrée OSC dans D::Light. Les messages <code>/shortcut</code> dépendent de la fenêtre active.</td></tr>
+      <tr><th>D::Light</th><td>Port 51200. Les anciennes installations peuvent en utiliser un autre&nbsp;: vérifiez le port d'entrée OSC dans D::Light. Les messages <code>/shortcut</code> dépendent de la fenêtre active.</td></tr>
       <tr><th>QLab</th><td>Port 53000. Si l'espace de travail demande un code d'accès pour l'OSC, autorisez l'accès sans code. La machine joint toujours un argument à ses messages, alors que QLab peut lire celui de <code>/go</code> comme un numéro de cue&nbsp;: essayez avant le spectacle. Les messages en <code>/+</code> demandent QLab 5.5.</td></tr>
       <tr><th>Millumin</th><td>Port 5000 par défaut, à vérifier dans Millumin. Opacité et masters vont de 0 à 1&nbsp;: en nombre entier, c'est donc tout ou rien.</td></tr>
       <tr><th>Eos Server App</th><td>Port 8889. Dans l'app, l'onglet Wheels ou Faders décide de ce que règlent les encodeurs. <a href="https://www.hardwareosc.com/eosserverapp" target="_blank" rel="noopener">Présentation</a></td></tr>
@@ -364,7 +364,7 @@ const TYPES = {
 const pas = "pas:i:-32767:32767:0", un = "appui:i:1:1:1";
 const dlPad = (cat, l) => l.map(([a, d]) => [cat, a, d, [un]]);
 Object.assign(TYPES, {
-  DLIGHT: { nom: "D::Light", coul: "#b8860b", logiciel: 1, port: 7000, cmds: [
+  DLIGHT: { nom: "D::Light", coul: "#b8860b", logiciel: 1, port: 51200, cmds: [
     ["Sticks de submasters", "/subStick/{n}/scaleOne", "Ajoute un pas au stick", [pas], { n: [1, 16] }],
     ["Sticks de submasters", "/subStick/{n}/flash", "Flash du stick (0 au relâché)", ["niveau:i:0:255:255"], { n: [1, 16], m: 3 }],
     ["Sticks de submasters", "/subStick/{n}/level", "Niveau du stick", ["niveau:i:0:255:255|0,64,128,192,255"], { n: [1, 16] }],

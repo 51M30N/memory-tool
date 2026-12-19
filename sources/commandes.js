@@ -128,7 +128,7 @@ const TYPES = {
 const pas = "pas:i:-32767:32767:0", un = "appui:i:1:1:1";
 const dlPad = (cat, l) => l.map(([a, d]) => [cat, a, d, [un]]);
 Object.assign(TYPES, {
-  DLIGHT: { nom: "D::Light", coul: "#b8860b", logiciel: 1, port: 7000, cmds: [
+  DLIGHT: { nom: "D::Light", coul: "#b8860b", logiciel: 1, port: 51200, cmds: [
     ["Sticks de submasters", "/subStick/{n}/scaleOne", "Ajoute un pas au stick", [pas], { n: [1, 16] }],
     ["Sticks de submasters", "/subStick/{n}/flash", "Flash du stick (0 au relâché)", ["niveau:i:0:255:255"], { n: [1, 16], m: 3 }],
     ["Sticks de submasters", "/subStick/{n}/level", "Niveau du stick", ["niveau:i:0:255:255|0,64,128,192,255"], { n: [1, 16] }],
