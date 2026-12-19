@@ -7,10 +7,10 @@ const APP = {
   FS8: { nom: "FS8", n: 33, reset: false, max: 32, car: /^[A-Za-z0-9_.-]+$/, carTxt: "lettres sans accent, chiffres, - _ et .", def: [], ctl: [] },
 };
 for (let k = 0; k < 8; k++) { const b = k * 4, n = k + 1; APP.FS8.def.push("/push/" + n, "/left/" + n, "/right/" + n, "/key/" + n); APP.FS8.ctl.push({ nom: "Encodeur " + n, no: n, e: [[b + 1, "moins"], [b + 2, "plus"], [b, "push"], [b + 3, "key"]] }); }
-APP.FS8.def.push("/push/9"); APP.FS8.ctl.push({ nom: "Entrée 33", no: 0, sup: 1, e: [[32, "push"]] });
+APP.FS8.def.push("/push/9"); /* 33e entrée : valeur morte, gardée dans le fichier mais jamais montrée */
 const RESERVES = ["hostname", "bootfile", "Network"];
 const MODES = [[1, "Nombre (Int)"], [0, "Texte (String)"], [3, "Flash"], [4, "Hold"], [2, "Mémoire (localPreset)"]];
-const ctlDe = (app, i) => APP[app].ctl.find(c => c.e.some(x => x[0] === i)), role = (app, i) => ctlDe(app, i).e.find(x => x[0] === i)[1];
+const ctlDe = (app, i) => APP[app].ctl.find(c => c.e.some(x => x[0] === i)), role = (app, i) => { const c = ctlDe(app, i); return c ? c.e.find(x => x[0] === i)[1] : ""; };
 const rotation = (app, i) => ["moins", "plus"].includes(role(app, i));
 const couple = (app, i) => { const c = ctlDe(app, i); return rotation(app, i) ? c.e.find(x => x[1] === (role(app, i) === "moins" ? "plus" : "moins"))[0] : -1; };
 
@@ -21,7 +21,7 @@ const memVide = (app, nom) => ({ id: uid(), app, nom, desc: "", act: APP[app].de
 const projetVide = () => ({ app: "editeur-memoires", v: 1, nom: "", desc: "", devices: [], memoires: [], filtre: { txt: "", cats: {}, cmds: {} } });
 let P = projetVide(), S = 0, sel = -1, ligneEnLigne = null;
 const mem = () => P.memoires[S], dev = h => P.devices.find(d => d.host === h), type = h => (dev(h) || {}).type, coul = h => (TYPES[type(h)] || { coul: "transparent" }).coul;
-const toutes = () => P.memoires.flatMap(m => m.act.map((x, i) => ({ m, x, i })));
+const toutes = () => P.memoires.flatMap(m => m.act.map((x, i) => ({ m, x, i })).filter(y => ctlDe(m.app, y.i)));
 const txt = x => x == null ? "" : String(x);
 function normaliser(p) {
   if (!p || !Array.isArray(p.memoires)) throw new Error("Ce fichier n'est pas un projet de l'éditeur de mémoires.");

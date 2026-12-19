@@ -21,7 +21,7 @@ const connu = (t, a) => TYPES[t].cmds.find(c => c.re.test(a));
 const trouver = x => { const t = type(x.d); return t && connu(t, x.a); };
 /* associe les actions d'une mémoire importée à un appareil du projet ; en ajoute un si besoin */
 function attribuer(m, prefere) {
-  const acts = m.act.filter((x, i) => !x.d && x.m !== 2 && !estLibre(m.app, i, x)), votes = {}; let nv = 0;
+  const acts = m.act.filter((x, i) => ctlDe(m.app, i) && !x.d && x.m !== 2 && !estLibre(m.app, i, x)), votes = {}; let nv = 0;
   for (const x of acts) for (const t in TYPES) if (connu(t, x.a)) votes[t] = (votes[t] || 0) + 1;
   const ordre = [...new Set([prefere, ...P.devices.map(d => d.type), ...Object.keys(votes).sort((a, b) => votes[b] - votes[a])])].filter(t => t && TYPES[t]);
   if (!prefere) ordre.sort((a, b) => (votes[b] || 0) - (votes[a] || 0));
@@ -35,7 +35,7 @@ const entier = v => /^[+-]?\d{1,10}$/.test(txt(v).trim()) && Math.abs(+v) <= 214
 const requis = c => c.ps.filter(p => !p.opt && !p.rep).length;
 const adrKo = a => !a ? "Adresse manquante" : a[0] !== "/" ? "L'adresse commence par /" : /[\s"#*,?[\]{}]/.test(a) ? "Pas d'espace ni de \" # * , ? [ ] { } dans l'adresse" : "";
 function controler(m, i) {
-  const x = m.act[i], r = [], E = t => r.push(["err", t]), W = t => r.push(["warn", t]), rot = rotation(m.app, i);
+  const x = m.act[i], r = [], E = t => r.push(["err", t]), W = t => r.push(["warn", t]), rot = rotation(m.app, i); if (!ctlDe(m.app, i)) return r;
   if (!entier(x.i)) E("Nombre entier attendu" + (x.m === 1 ? " (choisissez Texte pour envoyer un mot)" : "")); if (x.s.length > 99) E("99 caractères au plus"); if (/[\r\n]/.test(x.s + x.a)) E("Pas de retour à la ligne");
   if (x.m === 2) { if (!x.s || x.s === "nope") E("Choisissez la mémoire à rappeler"); else if (!P.memoires.some(y => y.app === m.app && y.nom === x.s)) W("« " + x.s + " » n'est pas dans ce projet : elle doit exister sur la machine"); return r; }
   const k = adrKo(x.a); if (k) { E(k); return r; }

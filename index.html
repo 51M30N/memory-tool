@@ -462,10 +462,10 @@ const APP = {
   FS8: { nom: "FS8", n: 33, reset: false, max: 32, car: /^[A-Za-z0-9_.-]+$/, carTxt: "lettres sans accent, chiffres, - _ et .", def: [], ctl: [] },
 };
 for (let k = 0; k < 8; k++) { const b = k * 4, n = k + 1; APP.FS8.def.push("/push/" + n, "/left/" + n, "/right/" + n, "/key/" + n); APP.FS8.ctl.push({ nom: "Encodeur " + n, no: n, e: [[b + 1, "moins"], [b + 2, "plus"], [b, "push"], [b + 3, "key"]] }); }
-APP.FS8.def.push("/push/9"); APP.FS8.ctl.push({ nom: "Entrée 33", no: 0, sup: 1, e: [[32, "push"]] });
+APP.FS8.def.push("/push/9"); /* 33e entrée : valeur morte, gardée dans le fichier mais jamais montrée */
 const RESERVES = ["hostname", "bootfile", "Network"];
 const MODES = [[1, "Nombre (Int)"], [0, "Texte (String)"], [3, "Flash"], [4, "Hold"], [2, "Mémoire (localPreset)"]];
-const ctlDe = (app, i) => APP[app].ctl.find(c => c.e.some(x => x[0] === i)), role = (app, i) => ctlDe(app, i).e.find(x => x[0] === i)[1];
+const ctlDe = (app, i) => APP[app].ctl.find(c => c.e.some(x => x[0] === i)), role = (app, i) => { const c = ctlDe(app, i); return c ? c.e.find(x => x[0] === i)[1] : ""; };
 const rotation = (app, i) => ["moins", "plus"].includes(role(app, i));
 const couple = (app, i) => { const c = ctlDe(app, i); return rotation(app, i) ? c.e.find(x => x[1] === (role(app, i) === "moins" ? "plus" : "moins"))[0] : -1; };
 
@@ -476,7 +476,7 @@ const memVide = (app, nom) => ({ id: uid(), app, nom, desc: "", act: APP[app].de
 const projetVide = () => ({ app: "editeur-memoires", v: 1, nom: "", desc: "", devices: [], memoires: [], filtre: { txt: "", cats: {}, cmds: {} } });
 let P = projetVide(), S = 0, sel = -1, ligneEnLigne = null;
 const mem = () => P.memoires[S], dev = h => P.devices.find(d => d.host === h), type = h => (dev(h) || {}).type, coul = h => (TYPES[type(h)] || { coul: "transparent" }).coul;
-const toutes = () => P.memoires.flatMap(m => m.act.map((x, i) => ({ m, x, i })));
+const toutes = () => P.memoires.flatMap(m => m.act.map((x, i) => ({ m, x, i })).filter(y => ctlDe(m.app, y.i)));
 const txt = x => x == null ? "" : String(x);
 function normaliser(p) {
   if (!p || !Array.isArray(p.memoires)) throw new Error("Ce fichier n'est pas un projet de l'éditeur de mémoires.");
@@ -523,7 +523,7 @@ const connu = (t, a) => TYPES[t].cmds.find(c => c.re.test(a));
 const trouver = x => { const t = type(x.d); return t && connu(t, x.a); };
 /* associe les actions d'une mémoire importée à un appareil du projet ; en ajoute un si besoin */
 function attribuer(m, prefere) {
-  const acts = m.act.filter((x, i) => !x.d && x.m !== 2 && !estLibre(m.app, i, x)), votes = {}; let nv = 0;
+  const acts = m.act.filter((x, i) => ctlDe(m.app, i) && !x.d && x.m !== 2 && !estLibre(m.app, i, x)), votes = {}; let nv = 0;
   for (const x of acts) for (const t in TYPES) if (connu(t, x.a)) votes[t] = (votes[t] || 0) + 1;
   const ordre = [...new Set([prefere, ...P.devices.map(d => d.type), ...Object.keys(votes).sort((a, b) => votes[b] - votes[a])])].filter(t => t && TYPES[t]);
   if (!prefere) ordre.sort((a, b) => (votes[b] || 0) - (votes[a] || 0));
@@ -537,7 +537,7 @@ const entier = v => /^[+-]?\d{1,10}$/.test(txt(v).trim()) && Math.abs(+v) <= 214
 const requis = c => c.ps.filter(p => !p.opt && !p.rep).length;
 const adrKo = a => !a ? "Adresse manquante" : a[0] !== "/" ? "L'adresse commence par /" : /[\s"#*,?[\]{}]/.test(a) ? "Pas d'espace ni de \" # * , ? [ ] { } dans l'adresse" : "";
 function controler(m, i) {
-  const x = m.act[i], r = [], E = t => r.push(["err", t]), W = t => r.push(["warn", t]), rot = rotation(m.app, i);
+  const x = m.act[i], r = [], E = t => r.push(["err", t]), W = t => r.push(["warn", t]), rot = rotation(m.app, i); if (!ctlDe(m.app, i)) return r;
   if (!entier(x.i)) E("Nombre entier attendu" + (x.m === 1 ? " (choisissez Texte pour envoyer un mot)" : "")); if (x.s.length > 99) E("99 caractères au plus"); if (/[\r\n]/.test(x.s + x.a)) E("Pas de retour à la ligne");
   if (x.m === 2) { if (!x.s || x.s === "nope") E("Choisissez la mémoire à rappeler"); else if (!P.memoires.some(y => y.app === m.app && y.nom === x.s)) W("« " + x.s + " » n'est pas dans ce projet : elle doit exister sur la machine"); return r; }
   const k = adrKo(x.a); if (k) { E(k); return r; }
@@ -625,7 +625,7 @@ function rendreOnglets() {
 }
 function changer(i) { S = i; sel = -1; fermerSug(); rendreOnglets(); rendreTableau(); sauver(); }
 function rendrePlan() { const m = mem(), A = APP[m.app]; $("plan").className = "plan " + m.app;
-  $("plan").replaceChildren(...A.ctl.filter(c => !c.sup || !estLibre(m.app, c.e[0][0], m.act[c.e[0][0]])).map(c => { const b = ([i, r]) => { const x = m.act[i], t = resume(m, i), ko = controler(m, i).some(q => q[0] === "err"); return el("button", { cls: "pl " + r + (t ? "" : " lib") + (ko ? " ko" : ""), "data-i": i, "aria-label": c.nom + ", " + R[r] + " : " + (t || "libre"), title: x.m === 2 ? "Rappelle " + x.s : x.a + " " + argTexte(x), style: "--c:" + (t && x.m !== 2 ? coul(x.d) : "transparent"), onclick: () => choisirLigne(i, true) }, el("i", {}, { moins: "−", plus: "+", push: "●", key: "■" }[r]), el("span", {}, ...(t || "libre").split("/").flatMap((z, k) => k ? ["/", el("wbr"), z] : [z]))); };
+  $("plan").replaceChildren(...A.ctl.map(c => { const b = ([i, r]) => { const x = m.act[i], t = resume(m, i), ko = controler(m, i).some(q => q[0] === "err"); return el("button", { cls: "pl " + r + (t ? "" : " lib") + (ko ? " ko" : ""), "data-i": i, "aria-label": c.nom + ", " + R[r] + " : " + (t || "libre"), title: x.m === 2 ? "Rappelle " + x.s : x.a + " " + argTexte(x), style: "--c:" + (t && x.m !== 2 ? coul(x.d) : "transparent"), onclick: () => choisirLigne(i, true) }, el("i", {}, { moins: "−", plus: "+", push: "●", key: "■" }[r]), el("span", {}, ...(t || "libre").split("/").flatMap((z, k) => k ? ["/", el("wbr"), z] : [z]))); };
     return el("div", { cls: "ctl" }, el("b", {}, c.nom), ...c.e.map(b)); })); marquer(); }
 function choisirLigne(i, va) { sel = i; marquer(); if (va) { const tr = $("lignes").querySelector(`tr[data-i="${i}"]`); tr.scrollIntoView({ block: "center" }); tr.querySelector(".adr, .arg").focus({ preventScroll: true }); } }
 function marquer() { document.querySelectorAll("#lignes tr[data-i], #plan button").forEach(n => n.classList.toggle("sel", +n.dataset.i === sel)); $("bEff").disabled = $("bSerie").disabled = sel < 0; }
@@ -635,7 +635,7 @@ function combo(cls, label, val, ouvre, saisie) { const n = el("input", { cls: "m
   n.addEventListener("keydown", e => toucheSug(e)); n.addEventListener("blur", () => setTimeout(() => { if (sug.inp === n && document.activeElement !== n) fermerSug(); }, 150)); return n; }
 function rendreTableau() {
   fermerSug(); const m = mem(); if (!m) return; const lignes = [];
-  for (const c of APP[m.app].ctl) { lignes.push(el("tr", { cls: "grp" }, el("th", { colSpan: 6, scope: "rowgroup" }, c.nom, c.sup && el("span", { cls: "aide" }, " la 33e du fichier mémoire")))); for (const [i, r] of c.e) lignes.push(ligne(m, i, r, c)); }
+  for (const c of APP[m.app].ctl) { lignes.push(el("tr", { cls: "grp" }, el("th", { colSpan: 6, scope: "rowgroup" }, c.nom))); for (const [i, r] of c.e) lignes.push(ligne(m, i, r, c)); }
   $("lignes").replaceChildren(...lignes); etat();
 }
 function ligne(m, i, r, c) {
@@ -687,7 +687,7 @@ $("memSup").onclick = () => { const m = mem(); memo(); P.memoires.splice(S, 1); 
 $("bEff").onclick = () => { if (sel < 0) return; memo(); const m = mem(), d = m.act[sel].d; m.act[sel] = { ...libre(m.app, sel), d }; rendreTableau(); sauver(); };
 $("bPrint").onclick = () => print();
 /* recopie une action sur les encodeurs ou touches suivants en augmentant un numéro */
-$("bSerie").onclick = () => { const m = mem(), i = sel; if (i < 0 || m.app !== "FS8") return; if (i > 31) return toast("Choisissez une action des encodeurs 1 à 8"); const x = m.act[i], k0 = i >> 2, r = i & 3, rot = r === 1 || r === 2; if (k0 === 7) return toast("C'est déjà la dernière colonne"); const chA = x.m !== 2 && /\d/.test(x.a), chV = x.m === 2 || x.m === 0 ? /\d/.test(x.s) : !(rot && +x.i === 0);
+$("bSerie").onclick = () => { const m = mem(), i = sel; if (i < 0 || m.app !== "FS8") return; const x = m.act[i], k0 = i >> 2, r = i & 3, rot = r === 1 || r === 2; if (k0 === 7) return toast("C'est déjà la dernière colonne"); const chA = x.m !== 2 && /\d/.test(x.a), chV = x.m === 2 || x.m === 0 ? /\d/.test(x.s) : !(rot && +x.i === 0);
   const radio = (v, t, ok, on) => ({ v, i: el("input", { type: "radio", name: "ser", disabled: !ok, checked: ok && on }), t }), rs = [radio("a", "le numéro dans le message", chA, true), radio("v", x.m === 2 ? "le numéro dans le nom de la mémoire" : "l'argument", chV, !chA), radio("0", "rien : copie identique", true, !chA && !chV)], fin = el("select", { "aria-label": "Jusqu'à" }, [...Array(7 - k0).keys()].map(n => el("option", { value: k0 + 1 + n, selected: k0 + 1 + n === 7 }, String(k0 + 2 + n)))), pa = el("input", { value: 1, inputMode: "numeric", style: "width:64px", "aria-label": "Pas" });
   dialogue("Recopier en série", [el("p", {}, (rot ? "Rotation, les deux sens" : R[["push", "", "", "key"][r]]) + " de l'encodeur " + (k0 + 1) + " : ", el("code", {}, x.m === 2 ? "localPreset " + x.s : x.a + " " + argTexte(x))), el("label", { cls: "row" }, "Jusqu'à l'encodeur", fin), el("p", { style: "margin:12px 0 4px" }, "À chaque fois, augmenter :"), ...rs.map(q => el("label", { cls: "ck" }, q.i, q.t)), el("label", { cls: "row", style: "margin-top:8px" }, "de", pa)], "Recopier", () => {
     const c = rs.find(q => q.i.checked), p = Math.round(+pa.value); if (!c || !Number.isFinite(p)) return false; memo(); const plus = (s, n, der) => { const ms = [...s.matchAll(/\d+/g)], q = der ? ms[ms.length - 1] : ms[0]; return q ? s.slice(0, q.index) + Math.max(0, +q[0] + n) + s.slice(q.index + q[0].length) : s; };
