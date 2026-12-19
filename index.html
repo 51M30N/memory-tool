@@ -109,7 +109,7 @@ dialog textarea{font-family:var(--fb)}
     <button class="btn g" id="bEnreg">Enregistrer</button>
     <button class="btn g" id="bUndo" title="Ctrl+Z">Annuler</button>
   </div>
-  <input type="file" id="fOuvrir" accept=".json,application/json" hidden><input type="file" id="fMem" multiple hidden>
+  <input type="file" id="fOuvrir" multiple hidden><input type="file" id="fMem" multiple hidden>
 </header>
 <main id="pAcc" class="accueil" hidden>
   <section class="card">
@@ -220,7 +220,7 @@ dialog textarea{font-family:var(--fb)}
     <table><tbody>
       <tr><th>Automatique</th><td>En plus, le projet ouvert reste dans ce navigateur. N'ouvrez qu'un onglet à la fois.</td></tr>
       <tr><th>En ligne</th><td>Avec un compte, accessible depuis tous vos ordinateurs.</td></tr>
-      <tr><th>Sur mon ordinateur</th><td>Un fichier <code>.json</code>, à garder ou à envoyer à quelqu'un.</td></tr>
+      <tr><th>Sur mon ordinateur</th><td>Un fichier <code>.json</code>, à garder ou à envoyer à quelqu'un. «&nbsp;Ouvrir&nbsp;» accepte aussi les mémoires téléchargées depuis une BOITACLIK ou une FS8.</td></tr>
       <tr><th>Télécharger la mémoire</th><td>Le fichier pour la machine. Il ne contient ni description, ni repère, ni nom d'appareil.</td></tr>
     </tbody></table>
 
@@ -840,7 +840,7 @@ function ecranEnregistrer() {
   if (!P.nom) nom.focus();
 }
 async function ecranOuvrir(pour) {
-  const z = el("div", {}, el("p", { cls: "note" }, "Chargement…")), ici = ouEst("Sur mon ordinateur", el("p", { cls: "note" }, "Un projet enregistré en fichier .json."), el("button", { cls: "btn g", onclick: () => { $("dlg").close(); $("fOuvrir").click(); } }, "Choisir un fichier"));
+  const z = el("div", {}, el("p", { cls: "note" }, "Chargement…")), ici = ouEst("Sur mon ordinateur", el("p", { cls: "note" }, "Un projet (.json), ou une mémoire téléchargée depuis une BOITACLIK ou une FS8 : elle s'ajoute au projet ouvert."), el("button", { cls: "btn g", onclick: () => { $("dlg").close(); $("fOuvrir").click(); } }, "Choisir un fichier"));
   if (!session) return dialogue("Ouvrir un projet", [ouEst("En ligne", ...demanderCompte("Connectez-vous pour retrouver vos projets.", ecranOuvrir)), ici]);
   dialogue(pour ? "Projets" : "Ouvrir un projet", [ouEst("En ligne", z), !pour && ici].filter(Boolean));
   let r; try { r = await api("liste", { pour: pour || "" }); } catch (e) { if (!session) return $("dlg").close(), toast(e.message); z.replaceChildren(el("p", { cls: "msg err" }, e.message)); return; }

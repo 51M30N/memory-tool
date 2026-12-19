@@ -71,7 +71,7 @@ function ecranEnregistrer() {
   if (!P.nom) nom.focus();
 }
 async function ecranOuvrir(pour) {
-  const z = el("div", {}, el("p", { cls: "note" }, "Chargement…")), ici = ouEst("Sur mon ordinateur", el("p", { cls: "note" }, "Un projet enregistré en fichier .json."), el("button", { cls: "btn g", onclick: () => { $("dlg").close(); $("fOuvrir").click(); } }, "Choisir un fichier"));
+  const z = el("div", {}, el("p", { cls: "note" }, "Chargement…")), ici = ouEst("Sur mon ordinateur", el("p", { cls: "note" }, "Un projet (.json), ou une mémoire téléchargée depuis une BOITACLIK ou une FS8 : elle s'ajoute au projet ouvert."), el("button", { cls: "btn g", onclick: () => { $("dlg").close(); $("fOuvrir").click(); } }, "Choisir un fichier"));
   if (!session) return dialogue("Ouvrir un projet", [ouEst("En ligne", ...demanderCompte("Connectez-vous pour retrouver vos projets.", ecranOuvrir)), ici]);
   dialogue(pour ? "Projets" : "Ouvrir un projet", [ouEst("En ligne", z), !pour && ici].filter(Boolean));
   let r; try { r = await api("liste", { pour: pour || "" }); } catch (e) { if (!session) return $("dlg").close(), toast(e.message); z.replaceChildren(el("p", { cls: "msg err" }, e.message)); return; }
